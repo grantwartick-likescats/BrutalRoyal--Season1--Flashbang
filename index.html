@@ -657,10 +657,19 @@
         let currentShopFilter = 'ALL';
 
         function openShop() {
+            gameState = 'MENU';
+            stopMusic();
             document.getElementById("menu-overlay").classList.add("hidden");
             document.getElementById("death-screen").classList.add("hidden");
             document.getElementById("victory-screen").classList.add("hidden");
-            document.getElementById("shop-screen").classList.remove("hidden");
+            document.getElementById("hud").style.display = "none";
+            document.getElementById("hotbar").style.display = "none";
+            document.getElementById("controls").style.display = "none";
+            document.getElementById("prompt").style.display = "none";
+            document.getElementById("banner").style.display = "none";
+            const shopEl = document.getElementById("shop-screen");
+            shopEl.classList.remove("hidden");
+            shopEl.scrollTop = 0;
             persistSave();
             renderShop();
         }
@@ -778,9 +787,9 @@
                 <div class="rarity-tag" style="color: ${rColor}; border: 1px solid ${rColor};">${item.rarity}</div>
                 <div class="item-preview" style="background: ${item.color || '#1e293b'}; border: 2px solid ${rColor};">${getShopLogoSvg(item)}</div>
                 <div class="item-name">${item.name}</div>
-                <div class="item-type">${isBundle ? 'MEGA BUNDLE' : item.type.toUpperCase()}</div>
-                ${btnHtml}
+                <div class="item-type">${categoryLabels[item.type] || (isBundle ? 'MEGA BUNDLE' : item.type.toUpperCase())}</div>
             `;
+            card.appendChild(btn);
             return card;
         }
 
@@ -936,6 +945,7 @@
             medKits: 1,
             shieldCans: 1,
             reloading: false,
+            reloadTimeout: null,
             emoteTimer: 0,
             petX: -2650,
             petY: -600,
@@ -1044,6 +1054,10 @@
             player.ammo = { medium: 0, shells: 0, light: 0, heavy: 0, rockets: 0 };
             player.medKits = 1;
             player.shieldCans = 1;
+            if (player.reloadTimeout) {
+                clearTimeout(player.reloadTimeout);
+                player.reloadTimeout = null;
+            }
             player.reloading = false;
             player.emoteTimer = 0;
             player.ridingRail = null;
@@ -1290,6 +1304,10 @@
 
             if (k >= '1' && k <= '7') {
                 player.slot = parseInt(k) - 1;
+                if (player.reloadTimeout) {
+                    clearTimeout(player.reloadTimeout);
+                    player.reloadTimeout = null;
+                }
                 player.reloading = false;
                 updateHUD();
             }
@@ -1416,14 +1434,25 @@
         function reloadWeapon() {
             const w = player.inventory[player.slot];
             if (!w || player.reloading || w.currentMag >= w.mag || player.ammo[w.ammo] <= 0) return;
+            if (player.reloadTimeout) {
+                clearTimeout(player.reloadTimeout);
+                player.reloadTimeout = null;
+            }
             player.reloading = true;
+            const targetSlot = player.slot;
             updateHUD();
-            setTimeout(() => {
-                if (!player.reloading) return;
-                const need = w.mag - w.currentMag;
-                const take = Math.min(need, player.ammo[w.ammo]);
-                w.currentMag += take;
-                player.ammo[w.ammo] -= take;
+            player.reloadTimeout = setTimeout(() => {
+                player.reloadTimeout = null;
+                const activeW = player.inventory[targetSlot];
+                if (!player.reloading || player.slot !== targetSlot || !activeW) {
+                    player.reloading = false;
+                    updateHUD();
+                    return;
+                }
+                const need = activeW.mag - activeW.currentMag;
+                const take = Math.min(need, player.ammo[activeW.ammo]);
+                activeW.currentMag += take;
+                player.ammo[activeW.ammo] -= take;
                 player.reloading = false;
                 updateHUD();
             }, 1100);
@@ -1462,8 +1491,6 @@
             w.currentMag--;
             updateHUD();
 
-            if (w.currentMag <= 0 && player.ammo[w.ammo] > 0) reloadWeapon();
-
             const equippedWrap = getEquippedItem("wrap");
             const bulletColor = equippedWrap && equippedWrap.color ? equippedWrap.color : w.rarityHex;
 
@@ -1480,6 +1507,10 @@
                     life: 55,
                     explosive: w.explosive
                 });
+            }
+
+            if (w.currentMag <= 0 && player.ammo[w.ammo] > 0) {
+                reloadWeapon();
             }
         }
 
