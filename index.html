@@ -5,10 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Brutal Royale, Season 1</title>
     <style>
-        /* Core full-viewport game styling with locked selection and crosshair cursor */
-        * {
-            box-sizing: border-box;
-        }
         body {
             margin: 0;
             overflow: hidden;
@@ -16,18 +12,14 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: white;
             user-select: none;
-            -webkit-user-select: none;
         }
         canvas {
             display: block;
-            width: 100vw;
-            height: 100vh;
             cursor: crosshair;
         }
         #hud {
             position: absolute;
-            top: 16px;
-            left: 16px;
+            top: 16px; left: 16px;
             display: none;
             flex-direction: column;
             gap: 8px;
@@ -40,52 +32,20 @@
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
             z-index: 5;
         }
-        .stat-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            font-weight: 800;
-            font-size: 15px;
-        }
-        .shield {
-            color: #38bdf8;
-            text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
-        }
-        .hp {
-            color: #4ade80;
-            text-shadow: 0 0 10px rgba(74, 222, 128, 0.4);
-        }
-        .gold-txt {
-            color: #fde047;
-            text-shadow: 0 0 10px rgba(253, 224, 71, 0.4);
-        }
-        .poi {
-            color: #facc15;
-            font-size: 12px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        #ammo-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            font-size: 12px;
-            color: #94a3b8;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 6px;
-        }
+        .stat-row { display: flex; gap: 18px; font-weight: 800; font-size: 15px; }
+        .shield { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
+        .hp { color: #4ade80; text-shadow: 0 0 10px rgba(74, 222, 128, 0.4); }
+        .gold-txt { color: #fde047; text-shadow: 0 0 10px rgba(253, 224, 71, 0.4); }
+        .poi { color: #facc15; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+        #ammo-row { display: flex; gap: 14px; font-size: 12px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; }
         #hotbar {
             position: absolute;
-            bottom: 20px;
-            left: 50%;
+            bottom: 20px; left: 50%;
             transform: translateX(-50%);
             display: none;
             gap: 8px;
             pointer-events: none;
             z-index: 5;
-            max-width: 96vw;
-            overflow-x: auto;
-            padding-bottom: 4px;
         }
         .slot {
             padding: 10px 12px;
@@ -96,7 +56,7 @@
             font-size: 11px;
             font-weight: bold;
             text-align: center;
-            min-width: 88px;
+            min-width: 90px;
             transition: all 0.15s ease;
         }
         .slot.active {
@@ -106,32 +66,29 @@
         }
         #banner {
             position: absolute;
-            top: 16%;
-            left: 50%;
+            top: 16%; left: 50%;
             transform: translateX(-50%);
             background: rgba(10, 15, 25, 0.9);
             backdrop-filter: blur(8px);
             border: 2px solid #facc15;
             padding: 14px 28px;
             border-radius: 12px;
-            font-size: 18px;
+            font-size: 19px;
             font-weight: 800;
             color: #facc15;
             pointer-events: none;
             text-align: center;
             display: none;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
             z-index: 5;
-            max-width: 92vw;
         }
         #prompt {
             position: absolute;
-            top: 62%;
-            left: 50%;
+            top: 62%; left: 50%;
             transform: translateX(-50%);
             background: rgba(0, 0, 0, 0.88);
             backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(255,255,255,0.35);
             padding: 8px 20px;
             border-radius: 8px;
             font-size: 15px;
@@ -139,13 +96,12 @@
             color: #facc15;
             display: none;
             pointer-events: none;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.6);
             z-index: 5;
         }
         #controls {
             position: absolute;
-            top: 16px;
-            right: 16px;
+            top: 16px; right: 16px;
             background: rgba(10, 14, 23, 0.85);
             backdrop-filter: blur(10px);
             padding: 12px 16px;
@@ -160,10 +116,7 @@
         }
         .overlay-screen {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0; width: 100%; height: 100%;
             background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
             display: flex;
             flex-direction: column;
@@ -171,15 +124,14 @@
             justify-content: center;
             z-index: 20;
             pointer-events: auto;
-            padding: 16px;
         }
         .overlay-screen.hidden {
             display: none !important;
             pointer-events: none;
         }
         h1 {
-            font-size: clamp(34px, 6vw, 54px);
-            margin-bottom: 10px;
+            font-size: 52px;
+            margin-bottom: 18px;
             color: #facc15;
             text-transform: uppercase;
             letter-spacing: 3px;
@@ -191,7 +143,7 @@
             font-size: 15px;
             margin-bottom: 24px;
             text-align: center;
-            max-width: 660px;
+            max-width: 600px;
         }
         .btn-row {
             display: flex;
@@ -238,6 +190,7 @@
             margin-bottom: 20px;
             box-shadow: 0 4px 20px rgba(250, 204, 21, 0.25);
         }
+
         #shop-screen {
             background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
             justify-content: flex-start;
@@ -253,41 +206,7 @@
             flex-wrap: wrap;
             gap: 16px;
             padding-bottom: 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .code-box {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            background: rgba(30, 41, 59, 0.7);
-            padding: 6px 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-        }
-        .code-box input {
-            background: #090d16;
-            border: 1px solid #475569;
-            color: #facc15;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 13px;
-            text-transform: uppercase;
-            outline: none;
-            width: 140px;
-        }
-        .code-box button {
-            background: #38bdf8;
-            color: #090d16;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 6px;
-            font-weight: 800;
-            font-size: 12px;
-            cursor: pointer;
-        }
-        .code-box button:hover {
-            background: #7dd3fc;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
         }
         .shop-tabs {
             display: flex;
@@ -346,10 +265,7 @@
             position: relative;
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
-        .shop-card:hover {
-            transform: translateY(-4px);
-            border-color: #64748b;
-        }
+        .shop-card:hover { transform: translateY(-4px); border-color: #64748b; }
         .rarity-tag {
             font-size: 10px;
             font-weight: 900;
@@ -358,7 +274,7 @@
             padding: 3px 10px;
             border-radius: 999px;
             margin-bottom: 10px;
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(0,0,0,0.35);
         }
         .item-preview {
             width: 60px;
@@ -369,7 +285,7 @@
             align-items: center;
             justify-content: center;
             font-size: 26px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
         }
         .item-name {
             font-size: 15px;
@@ -391,90 +307,76 @@
             cursor: pointer;
             text-transform: uppercase;
         }
-        .buy-btn.purchase {
-            background: #facc15;
-            color: #090d16;
-        }
-        .buy-btn.purchase:hover {
-            background: #fef08a;
-        }
-        .buy-btn.bundle {
-            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
-            color: white;
-        }
-        .buy-btn.bundle:hover {
-            background: linear-gradient(135deg, #c084fc 0%, #f472b6 100%);
-        }
-        .buy-btn.equip {
-            background: #38bdf8;
-            color: #090d16;
-        }
-        .buy-btn.equipped {
-            background: #22c55e;
-            color: #090d16;
-            cursor: default;
+        .buy-btn.purchase { background: #facc15; color: #090d16; }
+        .buy-btn.purchase:hover { background: #fef08a; }
+        .buy-btn.bundle { background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%); color: white; }
+        .buy-btn.bundle:hover { background: linear-gradient(135deg, #c084fc 0%, #f472b6 100%); }
+        .buy-btn.equip { background: #38bdf8; color: #090d16; }
+        .buy-btn.equipped { background: #22c55e; color: #090d16; cursor: default; }
+        #shop-notice {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ef4444;
+            min-height: 18px;
+            margin-bottom: 8px;
         }
     </style>
 </head>
 <body>
 
-    <!-- Main Menu Screen -->
     <div id="menu-overlay" class="overlay-screen">
         <h1>Brutal Royale<br><span style="font-size: 24px; color: #38bdf8; letter-spacing: 4px;">Season 1</span></h1>
-        <div class="gold-badge">🪙 Gold Balance: <span id="menu-gold">100</span></div>
+        <div class="gold-badge">Gold Balance: <span id="menu-gold">100</span></div>
         <div class="btn-row">
-            <button class="action-btn" onclick="startGame()">PLAY BRUTAL ROYALE</button>
-            <button class="action-btn shop-btn" onclick="openShop()">ITEM SHOP & LOCKER</button>
+            <button id="play-btn" class="action-btn" type="button" onclick="startGame()">PLAY BRUTAL ROYALE</button>
+            <button id="open-shop-btn" class="action-btn shop-btn" type="button" onclick="openShop()">ITEM SHOP &amp; LOCKER</button>
         </div>
     </div>
 
-    <!-- Item Shop & Locker Screen -->
     <div id="shop-screen" class="overlay-screen hidden">
         <div class="shop-header">
             <div>
-                <h2 style="margin: 0; color: #facc15; font-size: 26px; text-transform: uppercase;">Item Shop & Locker</h2>
-                <div style="font-size: 12px; color: #94a3b8;">Earn gold in matches and customize your loadout!</div>
+                <h2 style="margin: 0; color: #facc15; font-size: 26px; text-transform: uppercase;">Item Shop &amp; Locker</h2>
+                <div style="font-size: 12px; color: #94a3b8;">Earn gold from eliminations in matches!</div>
             </div>
 
             <div style="display: flex; align-items: center; gap: 14px;">
-                <div class="gold-badge" style="margin: 0; font-size: 16px;">🪙 <span id="shop-gold">100</span></div>
-                <button class="action-btn" style="padding: 10px 20px; font-size: 14px;" onclick="closeShop()">MENU</button>
+                <div class="gold-badge" style="margin: 0; font-size: 16px;">Gold: <span id="shop-gold">100</span></div>
+                <button id="close-shop-btn" class="action-btn" style="padding: 10px 20px; font-size: 14px;" type="button" onclick="closeShop()">MENU</button>
             </div>
         </div>
 
         <div class="shop-tabs">
-            <button class="tab-btn active" onclick="filterShop('ALL', this)">All Items & Sets</button>
-            <button class="tab-btn" onclick="filterShop('BRUTAL', this)">🔥 Brutal</button>
-            <button class="tab-btn" onclick="filterShop('ANNIVERSARY', this)">🎉 Anniversary</button>
-            <button class="tab-btn" onclick="filterShop('ROYALTY', this)">👑 Royalty</button>
-            <button class="tab-btn" onclick="filterShop('FLASHBANG', this)">⚡ Flashbang</button>
-            <button class="tab-btn" onclick="filterShop('SHOCKWAVE', this)">🌀 Shockwave</button>
+            <button class="tab-btn active" type="button" onclick="filterShop('ALL', this)">All Items &amp; Sets</button>
+            <button class="tab-btn" type="button" onclick="filterShop('BRUTAL', this)">Brutal</button>
+            <button class="tab-btn" type="button" onclick="filterShop('ANNIVERSARY', this)">Anniversary</button>
+            <button class="tab-btn" type="button" onclick="filterShop('ROYALTY', this)">Royalty</button>
+            <button class="tab-btn" type="button" onclick="filterShop('FLASHBANG', this)">Flashbang</button>
+            <button class="tab-btn" type="button" onclick="filterShop('SHOCKWAVE', this)">Shockwave</button>
         </div>
 
+        <div id="shop-notice"></div>
         <div id="shop-content-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
     </div>
 
-    <!-- Elimination Screen -->
     <div id="death-screen" class="overlay-screen hidden">
         <h1 style="color: #ef4444; font-size: 60px; text-shadow: 0 4px 35px rgba(239, 68, 68, 0.7);">YOU DIED</h1>
         <p id="death-stats" style="font-size: 18px; color: #f8fafc; margin-bottom: 24px;">Eliminations: 0 | Gold Earned: 0</p>
         <div class="btn-row">
-            <button class="action-btn" onclick="startGame()">PLAY AGAIN</button>
-            <button class="action-btn shop-btn" onclick="openShop()">ITEM SHOP</button>
+            <button id="retry-btn" class="action-btn" type="button" onclick="startGame()">PLAY AGAIN</button>
+            <button id="death-shop-btn" class="action-btn shop-btn" type="button" onclick="openShop()">ITEM SHOP</button>
         </div>
     </div>
 
-    <!-- Victory Screen -->
     <div id="victory-screen" class="overlay-screen hidden">
         <h1 style="color: #4ade80; font-size: 56px; text-shadow: 0 4px 35px rgba(74, 222, 128, 0.7);">VICTORY ROYALE!</h1>
         <p id="victory-stats" style="font-size: 18px; color: #f8fafc; margin-bottom: 24px;">Eliminations: 0 | Gold Earned: 0</p>
         <div class="btn-row">
-            <button class="action-btn" onclick="startGame()">PLAY AGAIN</button>
-            <button class="action-btn shop-btn" onclick="openShop()">ITEM SHOP</button>
+            <button id="victory-retry-btn" class="action-btn" type="button" onclick="startGame()">PLAY AGAIN</button>
+            <button id="victory-shop-btn" class="action-btn shop-btn" type="button" onclick="openShop()">ITEM SHOP</button>
         </div>
     </div>
 
-    <!-- In-Game HUD -->
     <div id="hud">
         <div class="stat-row">
             <div>Alive: <span id="alive-count">51</span></div>
@@ -495,7 +397,6 @@
         </div>
     </div>
 
-    <!-- Controls Reference -->
     <div id="controls">
         <b>Controls:</b><br>
         Mouse: Aim 360° | WASD: Move<br>
@@ -507,7 +408,6 @@
     <div id="banner">BATTLE BUS — Press SPACEBAR to Jump Out!</div>
     <div id="prompt">[E] Interact</div>
 
-    <!-- 7-Slot Hotbar -->
     <div id="hotbar">
         <div class="slot active" id="slot-0">[1] Empty</div>
         <div class="slot" id="slot-1">[2] Empty</div>
@@ -521,66 +421,10 @@
     <canvas id="gameCanvas"></canvas>
 
     <script>
-        const DEFAULT_SAVE = {
-            gold: 100,
-            owned: [
-                "skin_default", "wrap_default", "trail_none",
-                "emote_default", "pet_none", "song_default",
-                "glider_default", "pickaxe_default"
-            ],
-            equipped: {
-                skin: "skin_default",
-                wrap: "wrap_default",
-                trail: "trail_none",
-                emote: "emote_default",
-                pet: "pet_none",
-                song: "song_default",
-                glider: "glider_default",
-                pickaxe: "pickaxe_default"
-            }
-        };
-
-        // Safe localStorage initialization with fallback and sanitization
-        let saveData;
-        try {
-            const raw = JSON.parse(localStorage.getItem("brutalRoyaleSave"));
-            saveData = raw && typeof raw === "object" ? raw : JSON.parse(JSON.stringify(DEFAULT_SAVE));
-            if (typeof saveData.gold !== "number" || Number.isNaN(saveData.gold)) {
-                saveData.gold = 100;
-            }
-            if (!Array.isArray(saveData.owned)) {
-                saveData.owned = [...DEFAULT_SAVE.owned];
-            }
-            if (!saveData.equipped || typeof saveData.equipped !== "object") {
-                saveData.equipped = { ...DEFAULT_SAVE.equipped };
-            }
-        } catch (err) {
-            saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
-        }
-
         function formatGold(amount) {
-            const num = Number(amount);
-            return Number.isFinite(num) ? Math.max(0, Math.floor(num)).toLocaleString() : "0";
+            const safe = Number.isFinite(Number(amount)) ? Math.max(0, Math.floor(Number(amount))) : 100;
+            return safe.toLocaleString();
         }
-
-        function persistSave() {
-            try {
-                localStorage.setItem("brutalRoyaleSave", JSON.stringify(saveData));
-            } catch (err) {
-                // Ignore storage quota errors in restricted frames
-            }
-            const formattedGold = formatGold(saveData.gold);
-            document.getElementById("menu-gold").textContent = formattedGold;
-            document.getElementById("shop-gold").textContent = formattedGold;
-            document.getElementById("hud-gold").textContent = formattedGold;
-        }
-
-        const activeRandomCodes = {
-            [generateRandomCode()]: 1000,
-            [generateRandomCode()]: 750,
-            [generateRandomCode()]: 1200,
-            "BRUTAL1": 1000
-        };
 
         const DEFAULT_SAVE = {
             gold: 100,
@@ -598,69 +442,80 @@
                 song: "song_default",
                 glider: "glider_default",
                 pickaxe: "pickaxe_default"
-            },
-            redeemedCodes: []
+            }
         };
 
-        // Safe localStorage initialization with fallback
-        let saveData;
-        try {
-            saveData = JSON.parse(localStorage.getItem("brutalRoyaleSave")) || JSON.parse(JSON.stringify(DEFAULT_SAVE));
-        } catch (err) {
-            saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        function loadSaveData() {
+            try {
+                const raw = JSON.parse(localStorage.getItem("brutalRoyaleSave"));
+                if (!raw || typeof raw !== "object") return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+                const parsedGold = Number(raw.gold);
+                const gold = Number.isFinite(parsedGold) && parsedGold >= 0 ? Math.floor(parsedGold) : 100;
+                const owned = Array.isArray(raw.owned) ? Array.from(new Set([...DEFAULT_SAVE.owned, ...raw.owned])) : [...DEFAULT_SAVE.owned];
+                const equipped = Object.assign({}, DEFAULT_SAVE.equipped, (raw.equipped && typeof raw.equipped === "object") ? raw.equipped : {});
+                return { gold, owned, equipped };
+            } catch (err) {
+                return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+            }
         }
+
+        let saveData = loadSaveData();
 
         function persistSave() {
             try {
                 localStorage.setItem("brutalRoyaleSave", JSON.stringify(saveData));
             } catch (err) {
-                // Ignore storage quota errors in restricted frames
+                // Ignore storage quota errors
             }
-            document.getElementById("menu-gold").innerText = saveData.gold;
-            document.getElementById("shop-gold").innerText = saveData.gold;
-            document.getElementById("hud-gold").innerText = saveData.gold;
+            const formatted = formatGold(saveData.gold);
+            const menuGold = document.getElementById("menu-gold");
+            const shopGold = document.getElementById("shop-gold");
+            const hudGold = document.getElementById("hud-gold");
+            if (menuGold) menuGold.innerText = formatted;
+            if (shopGold) shopGold.innerText = formatted;
+            if (hudGold) hudGold.innerText = formatted;
         }
 
         const SHOP_CATALOG = [
-            { id: "skin_default", name: "Recruit Striker", type: "skin", rarity: "Common", price: 0, color: "#2563eb", trim: "#ffffff", icon: "🧑" },
-            { id: "wrap_default", name: "Standard Issue", type: "wrap", rarity: "Common", price: 0, color: null, icon: "🔫" },
-            { id: "trail_none", name: "No Contrail", type: "trail", rarity: "Common", price: 0, color: null, icon: "💨" },
-            { id: "emote_default", name: "Wave Hello", type: "emote", rarity: "Common", price: 0, text: "👋 GG!", color: "#ffffff", icon: "👋" },
-            { id: "pet_none", name: "No Pet", type: "pet", rarity: "Common", price: 0, color: null, icon: "❌" },
-            { id: "song_default", name: "Island Breeze", type: "song", rarity: "Common", price: 0, tempo: 500, notes: [261, 329, 392, 523], icon: "🎵" },
-            { id: "glider_default", name: "OG Cruiser", type: "glider", rarity: "Common", price: 0, primary: "#0284c7", secondary: "#facc15", icon: "🪂" },
-            { id: "pickaxe_default", name: "Default Pickaxe", type: "pickaxe", rarity: "Common", price: 0, color: "#94a3b8", icon: "⛏️" },
+            { id: "skin_default", name: "Recruit Striker", type: "skin", rarity: "Common", price: 0, color: "#2563eb", trim: "#ffffff", icon: "1" },
+            { id: "wrap_default", name: "Standard Issue", type: "wrap", rarity: "Common", price: 0, color: null, icon: "W" },
+            { id: "trail_none", name: "No Contrail", type: "trail", rarity: "Common", price: 0, color: null, icon: "T" },
+            { id: "emote_default", name: "Wave Hello", type: "emote", rarity: "Common", price: 0, text: "GG!", color: "#ffffff", icon: "E" },
+            { id: "pet_none", name: "No Pet", type: "pet", rarity: "Common", price: 0, color: null, icon: "-" },
+            { id: "song_default", name: "Island Breeze", type: "song", rarity: "Common", price: 0, tempo: 500, notes: [261, 329, 392, 523], icon: "M" },
+            { id: "glider_default", name: "OG Cruiser", type: "glider", rarity: "Common", price: 0, primary: "#0284c7", secondary: "#facc15", icon: "G" },
+            { id: "pickaxe_default", name: "Default Pickaxe", type: "pickaxe", rarity: "Common", price: 0, color: "#94a3b8", icon: "P" },
 
-            { id: "skin_brutal", name: "Brutal Commander", type: "skin", series: "BRUTAL", rarity: "Legendary", price: 1500, color: "#1e293b", trim: "#ef4444", glow: "#dc2626", icon: "👺" },
-            { id: "wrap_brutal", name: "Bloodline Wrap", type: "wrap", series: "BRUTAL", rarity: "Epic", price: 600, color: "#991b1b", icon: "🩸" },
-            { id: "pickaxe_brutal", name: "Brutal Cleaver", type: "pickaxe", series: "BRUTAL", rarity: "Epic", price: 800, color: "#b91c1c", icon: "🪓" },
+            { id: "skin_brutal", name: "Brutal Commander", type: "skin", series: "BRUTAL", rarity: "Legendary", price: 1500, color: "#1e293b", trim: "#ef4444", glow: "#dc2626", icon: "BC" },
+            { id: "wrap_brutal", name: "Bloodline Wrap", type: "wrap", series: "BRUTAL", rarity: "Epic", price: 600, color: "#991b1b", icon: "BW" },
+            { id: "pickaxe_brutal", name: "Brutal Cleaver", type: "pickaxe", series: "BRUTAL", rarity: "Epic", price: 800, color: "#b91c1c", icon: "AX" },
 
-            { id: "skin_anniversary", name: "1st Year Vanguard", type: "skin", series: "ANNIVERSARY", rarity: "Icon Series", price: 1200, color: "#f59e0b", trim: "#ffffff", glow: "#fbbf24", icon: "🎂" },
-            { id: "glider_anniversary", name: "Birthday Balloon", type: "glider", series: "ANNIVERSARY", rarity: "Epic", price: 800, primary: "#ec4899", secondary: "#facc15", icon: "🎈" },
-            { id: "emote_anniversary", name: "Cake Celebration", type: "emote", series: "ANNIVERSARY", rarity: "Epic", price: 500, text: "🎉 HAPPY 1ST YEAR! 🎉", color: "#f472b6", icon: "🍰" },
+            { id: "skin_anniversary", name: "1st Year Vanguard", type: "skin", series: "ANNIVERSARY", rarity: "Icon Series", price: 1200, color: "#f59e0b", trim: "#ffffff", glow: "#fbbf24", icon: "1Y" },
+            { id: "glider_anniversary", name: "Birthday Balloon", type: "glider", series: "ANNIVERSARY", rarity: "Epic", price: 800, primary: "#ec4899", secondary: "#facc15", icon: "BL" },
+            { id: "emote_anniversary", name: "Cake Celebration", type: "emote", series: "ANNIVERSARY", rarity: "Epic", price: 500, text: "HAPPY 1ST YEAR!", color: "#f472b6", icon: "CK" },
 
-            { id: "skin_royalty", name: "Monarch Sovereign", type: "skin", series: "ROYALTY", rarity: "Legendary", price: 2000, color: "#78350f", trim: "#facc15", glow: "#fde047", icon: "👑" },
-            { id: "wrap_royalty", name: "Gilded Velvet Wrap", type: "wrap", series: "ROYALTY", rarity: "Epic", price: 600, color: "#b45309", icon: "⚜️" },
-            { id: "trail_royalty", name: "Golden Aura Trail", type: "trail", series: "ROYALTY", rarity: "Epic", price: 700, color: "#fde047", secondary: "#b45309", icon: "✨" },
+            { id: "skin_royalty", name: "Monarch Sovereign", type: "skin", series: "ROYALTY", rarity: "Legendary", price: 2000, color: "#78350f", trim: "#facc15", glow: "#fde047", icon: "MS" },
+            { id: "wrap_royalty", name: "Gilded Velvet Wrap", type: "wrap", series: "ROYALTY", rarity: "Epic", price: 600, color: "#b45309", icon: "GV" },
+            { id: "trail_royalty", name: "Golden Aura Trail", type: "trail", series: "ROYALTY", rarity: "Epic", price: 700, color: "#fde047", secondary: "#b45309", icon: "GA" },
 
             {
                 id: "bundle_flashbang", name: "Flashbang Mega Bundle", type: "bundle", series: "FLASHBANG", rarity: "Flashbang Series", price: 2200,
-                contains: ["skin_flashbang", "wrap_flashbang", "trail_flashbang", "emote_flashbang"], icon: "⚡🎁"
+                contains: ["skin_flashbang", "wrap_flashbang", "trail_flashbang", "emote_flashbang"], icon: "FB"
             },
-            { id: "skin_flashbang", name: "Flashbang Operative", type: "skin", series: "FLASHBANG", rarity: "Flashbang Series", price: 1200, color: "#ffffff", trim: "#06b6d4", glow: "#38bdf8", icon: "⚡" },
-            { id: "wrap_flashbang", name: "Blinding Nova Wrap", type: "wrap", series: "FLASHBANG", rarity: "Flashbang Series", price: 500, color: "#e0f2fe", icon: "✨" },
-            { id: "trail_flashbang", name: "Hypernova Flash Trail", type: "trail", series: "FLASHBANG", rarity: "Flashbang Series", price: 600, color: "#ffffff", secondary: "#38bdf8", icon: "☄️" },
-            { id: "emote_flashbang", name: "Flashbang Flex", type: "emote", series: "FLASHBANG", rarity: "Flashbang Series", price: 400, text: "⚡ FLASHED! ⚡", color: "#38bdf8", icon: "💥" },
+            { id: "skin_flashbang", name: "Flashbang Operative", type: "skin", series: "FLASHBANG", rarity: "Flashbang Series", price: 1200, color: "#ffffff", trim: "#06b6d4", glow: "#38bdf8", icon: "FO" },
+            { id: "wrap_flashbang", name: "Blinding Nova Wrap", type: "wrap", series: "FLASHBANG", rarity: "Flashbang Series", price: 500, color: "#e0f2fe", icon: "BN" },
+            { id: "trail_flashbang", name: "Hypernova Flash Trail", type: "trail", series: "FLASHBANG", rarity: "Flashbang Series", price: 600, color: "#ffffff", secondary: "#38bdf8", icon: "HF" },
+            { id: "emote_flashbang", name: "Flashbang Flex", type: "emote", series: "FLASHBANG", rarity: "Flashbang Series", price: 400, text: "FLASHED!", color: "#38bdf8", icon: "FF" },
 
             {
                 id: "bundle_shockwave", name: "Shockwave Mega Bundle", type: "bundle", series: "SHOCKWAVE", rarity: "Epic", price: 2000,
-                contains: ["skin_shockwave", "wrap_shockwave", "trail_shockwave", "emote_shockwave", "pickaxe_shockwave"], icon: "🌀🎁"
+                contains: ["skin_shockwave", "wrap_shockwave", "trail_shockwave", "emote_shockwave", "pickaxe_shockwave"], icon: "SW"
             },
-            { id: "skin_shockwave", name: "Shockwave Striker", type: "skin", series: "SHOCKWAVE", rarity: "Epic", price: 1200, color: "#0284c7", trim: "#38bdf8", glow: "#0284c7", icon: "🌀" },
-            { id: "wrap_shockwave", name: "Sonic Pulse Wrap", type: "wrap", series: "SHOCKWAVE", rarity: "Rare", price: 500, color: "#38bdf8", icon: "🔊" },
-            { id: "trail_shockwave", name: "Shockwave Rings", type: "trail", series: "SHOCKWAVE", rarity: "Rare", price: 600, color: "#38bdf8", secondary: "#ffffff", icon: "💠" },
-            { id: "emote_shockwave", name: "Sonic Wave Dance", type: "emote", series: "SHOCKWAVE", rarity: "Epic", price: 500, text: "🌀 SHOCKWAVE! 🌀", color: "#38bdf8", icon: "🎛️" },
-            { id: "pickaxe_shockwave", name: "Pulse Hammer", type: "pickaxe", series: "SHOCKWAVE", rarity: "Rare", price: 800, color: "#0284c7", icon: "🔨" }
+            { id: "skin_shockwave", name: "Shockwave Striker", type: "skin", series: "SHOCKWAVE", rarity: "Epic", price: 1200, color: "#0284c7", trim: "#38bdf8", glow: "#0284c7", icon: "SS" },
+            { id: "wrap_shockwave", name: "Sonic Pulse Wrap", type: "wrap", series: "SHOCKWAVE", rarity: "Rare", price: 500, color: "#38bdf8", icon: "SP" },
+            { id: "trail_shockwave", name: "Shockwave Rings", type: "trail", series: "SHOCKWAVE", rarity: "Rare", price: 600, color: "#38bdf8", secondary: "#ffffff", icon: "SR" },
+            { id: "emote_shockwave", name: "Sonic Wave Dance", type: "emote", series: "SHOCKWAVE", rarity: "Epic", price: 500, text: "SHOCKWAVE!", color: "#38bdf8", icon: "SD" },
+            { id: "pickaxe_shockwave", name: "Pulse Hammer", type: "pickaxe", series: "SHOCKWAVE", rarity: "Rare", price: 800, color: "#0284c7", icon: "PH" }
         ];
 
         function getEquippedItem(type) {
@@ -680,11 +535,20 @@
 
         let currentShopFilter = 'ALL';
 
+        function setShopNotice(text, color = "#ef4444") {
+            const el = document.getElementById("shop-notice");
+            if (el) {
+                el.style.color = color;
+                el.innerText = text;
+            }
+        }
+
         function openShop() {
             document.getElementById("menu-overlay").classList.add("hidden");
             document.getElementById("death-screen").classList.add("hidden");
             document.getElementById("victory-screen").classList.add("hidden");
             document.getElementById("shop-screen").classList.remove("hidden");
+            setShopNotice("");
             persistSave();
             renderShop();
         }
@@ -692,13 +556,15 @@
         function closeShop() {
             document.getElementById("shop-screen").classList.add("hidden");
             document.getElementById("menu-overlay").classList.remove("hidden");
+            setShopNotice("");
             persistSave();
         }
 
         function filterShop(category, btnEl) {
             currentShopFilter = category;
             document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-            btnEl.classList.add("active");
+            if (btnEl) btnEl.classList.add("active");
+            setShopNotice("");
             renderShop();
         }
 
@@ -718,12 +584,12 @@
 
             if (currentShopFilter === 'ALL') {
                 const sections = [
-                    { title: "🔥 Brutal Set", filter: i => i.series === 'BRUTAL' },
-                    { title: "🎉 1st Day Anniversary Set", filter: i => i.series === 'ANNIVERSARY' },
-                    { title: "👑 Pure Royalty Set", filter: i => i.series === 'ROYALTY' },
-                    { title: "🎁 Featured Bundles", filter: i => i.type === 'bundle' },
-                    { title: "⚡ Flashbang Series", filter: i => i.series === 'FLASHBANG' && i.type !== 'bundle' },
-                    { title: "🌀 Shockwave Set", filter: i => i.series === 'SHOCKWAVE' && i.type !== 'bundle' }
+                    { title: "Brutal Set", filter: i => i.series === 'BRUTAL' },
+                    { title: "1st Day Anniversary Set", filter: i => i.series === 'ANNIVERSARY' },
+                    { title: "Pure Royalty Set", filter: i => i.series === 'ROYALTY' },
+                    { title: "Featured Bundles", filter: i => i.type === 'bundle' },
+                    { title: "Flashbang Series", filter: i => i.series === 'FLASHBANG' && i.type !== 'bundle' },
+                    { title: "Shockwave Set", filter: i => i.series === 'SHOCKWAVE' && i.type !== 'bundle' }
                 ];
 
                 sections.forEach(sec => {
@@ -764,36 +630,24 @@
 
             let btnHtml = "";
             if (isEquipped) {
-                btnHtml = `<button class="buy-btn equipped">EQUIPPED</button>`;
+                btnHtml = `<button class="buy-btn equipped" type="button">EQUIPPED</button>`;
             } else if (isOwned) {
                 if (isBundle) {
-                    btnHtml = `<button class="buy-btn equipped">OWNED</button>`;
+                    btnHtml = `<button class="buy-btn equipped" type="button">OWNED</button>`;
                 } else {
-                    btnHtml = `<button class="buy-btn equip" onclick="equipItem('${item.id}')">EQUIP</button>`;
+                    btnHtml = `<button class="buy-btn equip" type="button" onclick="equipItem('${item.id}')">EQUIP</button>`;
                 }
             } else if (isBundle) {
-                btnHtml = `<button class="buy-btn bundle" onclick="buyBundle('${item.id}')">${formatGold(item.price)} GOLD</button>`;
+                btnHtml = `<button class="buy-btn bundle" type="button" onclick="buyBundle('${item.id}')">${formatGold(item.price)} Gold</button>`;
             } else {
-                btnHtml = `<button class="buy-btn purchase" onclick="buyItem('${item.id}')">${formatGold(item.price)} GOLD</button>`;
+                btnHtml = `<button class="buy-btn purchase" type="button" onclick="buyItem('${item.id}')">${formatGold(item.price)} Gold</button>`;
             }
-
-            const categoryLabels = {
-                skin: "OUTFIT",
-                wrap: "WEAPON WRAP",
-                trail: "CONTRAIL",
-                emote: "EMOTE",
-                pet: "COMPANION",
-                song: "LOBBY TRACK",
-                glider: "GLIDER",
-                pickaxe: "HARVESTING TOOL",
-                bundle: "MEGA BUNDLE"
-            };
 
             card.innerHTML = `
                 <div class="rarity-tag" style="color: ${rColor}; border: 1px solid ${rColor};">${item.rarity}</div>
                 <div class="item-preview" style="background: ${item.color || '#1e293b'}; border: 2px solid ${rColor};">${item.icon}</div>
                 <div class="item-name">${item.name}</div>
-                <div class="item-type">${categoryLabels[item.type] || "ITEM"}</div>
+                <div class="item-type">${isBundle ? 'MEGA BUNDLE' : item.type.toUpperCase()}</div>
                 ${btnHtml}
             `;
             return card;
@@ -807,8 +661,11 @@
                 saveData.gold -= item.price;
                 saveData.owned.push(itemId);
                 saveData.equipped[item.type] = itemId;
+                setShopNotice(`Equipped ${item.name}!`, "#4ade80");
                 persistSave();
                 renderShop();
+            } else {
+                setShopNotice("Not enough Gold!");
             }
         }
 
@@ -824,8 +681,11 @@
                 unownedItems.forEach(id => {
                     if (!saveData.owned.includes(id)) saveData.owned.push(id);
                 });
+                setShopNotice(`Unlocked ${bundle.name}!`, "#4ade80");
                 persistSave();
                 renderShop();
+            } else {
+                setShopNotice("Not enough Gold for Bundle!");
             }
         }
 
@@ -833,6 +693,7 @@
             const item = SHOP_CATALOG.find(i => i.id === itemId);
             if (!item || !saveData.owned.includes(itemId)) return;
             saveData.equipped[item.type] = itemId;
+            setShopNotice(`Equipped ${item.name}!`, "#38bdf8");
             persistSave();
             renderShop();
         }
@@ -866,7 +727,7 @@
                     step++;
                 }, song.tempo || 400);
             } catch (err) {
-                // Audio context blocked before interaction
+                // Ignore audio context errors in restricted environments
             }
         }
 
@@ -887,8 +748,8 @@
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
 
-        // Expanded map and storm parameters
         const MAP_SIZE = 5600;
+        const BOT_COUNT = 50;
         let gameState = 'MENU';
 
         const rarities = [
@@ -916,41 +777,52 @@
             return { ...b, rarityName: r.name, rarityHex: r.hex, damage: Math.round(b.dmg * r.mult), currentMag: b.mag };
         }
 
-        // 9 distinct POIs spread across the 5600-unit map
         const pois = [
-            { name: "Reality Rain", x: -1750, y: -1750, radius: 340, ground: "#2e1065", wall: "#581c87", accent: "#ec4899" },
-            { name: "Stones Sanctum", x: 0, y: -1850, radius: 360, ground: "#292524", wall: "#57534e", accent: "#2dd4bf" },
-            { name: "Cursed Cavern", x: 1750, y: -1750, radius: 340, ground: "#0f172a", wall: "#1e293b", accent: "#38bdf8" },
-            { name: "Blue Bell Bluffs", x: -1850, y: 0, radius: 440, ground: "#0c4a6e", wall: "#0369a1", accent: "#38bdf8" },
-            { name: "Peel Point", x: 0, y: 0, radius: 370, ground: "#422006", wall: "#a16207", accent: "#facc15" },
-            { name: "Lougetown", x: 1850, y: 0, radius: 390, ground: "#1e1b4b", wall: "#4338ca", accent: "#c084fc" },
-            { name: "SS Shockwave", x: -1750, y: 1750, radius: 380, ground: "#082f49", wall: "#0284c7", accent: "#22d3ee" },
-            { name: "Flaming Farms", x: 0, y: 1850, radius: 360, ground: "#450a0a", wall: "#991b1b", accent: "#f97316" },
-            { name: "Latte Landing", x: 1750, y: 1750, radius: 360, ground: "#27160d", wall: "#78350f", accent: "#fbbf24" }
+            { name: "Reality Rain", x: -1750, y: -1750, radius: 440, ground: "#2e1065", wall: "#581c87", accent: "#ec4899" },
+            { name: "Cursed Cavern", x: 0, y: -1850, radius: 420, ground: "#0f172a", wall: "#1e293b", accent: "#38bdf8" },
+            { name: "Blue Bell Bluffs", x: 1750, y: -1750, radius: 540, ground: "#172554", wall: "#1d4ed8", accent: "#60a5fa" },
+            { name: "Peel Point", x: -1750, y: 0, radius: 450, ground: "#422006", wall: "#ca8a04", accent: "#fde047" },
+            { name: "Stones Sanctum", x: 0, y: 0, radius: 460, ground: "#292524", wall: "#57534e", accent: "#2dd4bf" },
+            { name: "Lougetown", x: 1750, y: 0, radius: 460, ground: "#1e1b4b", wall: "#4338ca", accent: "#a5b4fc" },
+            { name: "SS Shockwave", x: -1750, y: 1750, radius: 450, ground: "#082f49", wall: "#0369a1", accent: "#38bdf8" },
+            { name: "Flaming Farms", x: 0, y: 1850, radius: 450, ground: "#450a0a", wall: "#991b1b", accent: "#fb923c" },
+            { name: "Latte Landing", x: 1750, y: 1750, radius: 450, ground: "#3b2314", wall: "#78350f", accent: "#f59e0b" }
+        ];
+
+        const busRoutes = [
+            { startX: -2650, startY: -500, endX: 2650, endY: 400 },
+            { startX: 2650, startY: -600, endX: -2650, endY: 500 },
+            { startX: -2500, startY: -2500, endX: 2500, endY: 2500 },
+            { startX: 2500, startY: -2500, endX: -2500, endY: 2500 },
+            { startX: -2500, startY: 2500, endX: 2500, endY: -2500 },
+            { startX: 2500, startY: 2500, endX: -2500, endY: -2500 },
+            { startX: -450, startY: -2650, endX: 450, endY: 2650 },
+            { startX: 450, startY: 2650, endX: -450, endY: -2650 }
         ];
 
         const player = {
-            x: -2650, y: -600, altitude: 100, angle: 0, speed: 5.4,
+            x: -2650, y: -500, altitude: 100, angle: 0, speed: 5.4,
             hp: 100, shield: 100, elims: 0, matchGold: 0, radius: 18,
             inventory: [null, null, null, null, null, null, null], slot: 0,
-        const bus = { x: -2650, y: -600, startX: -2650, startY: -600, endX: 2650, endY: 600, vx: 8.5, vy: 0.45, routeName: "West-to-East" };
-        const busRoutes = [
-            { name: "West-to-East", startX: -2750, startY: -450, endX: 2750, endY: 450 },
-            { name: "East-to-West", startX: 2750, startY: 500, endX: -2750, endY: -500 },
-            { name: "North-to-South", startX: -400, startY: -2750, endX: 400, endY: 2750 },
-            { name: "South-to-North", startX: 450, startY: 2750, endX: -450, endY: -2750 },
-            { name: "Northwest-to-Southeast", startX: -2550, startY: -2550, endX: 2550, endY: 2550 },
-            { name: "Northeast-to-Southwest", startX: 2550, startY: -2550, endX: -2550, endY: 2550 },
-            { name: "Southwest-to-Northeast", startX: -2550, startY: 2550, endX: 2550, endY: -2550 },
-            { name: "Southeast-to-Northwest", startX: 2550, startY: 2550, endX: -2550, endY: -2550 }
-        ];
-        const storm = { x: 0, y: 0, radius: 3800, targetRadius: 350 };
+            ammo: { medium: 0, shells: 0, light: 0, heavy: 0, rockets: 0 },
+            medKits: 1, shieldCans: 1,
+            reloading: false,
+            emoteTimer: 0,
+            petX: -2650, petY: -500,
+            onRail: false,
+            railIndex: -1,
+            railProgress: 0,
+            railDir: 1,
+            railCooldown: 0
+        };
+
+        const bus = { x: -2650, y: -500, startX: -2650, startY: -500, endX: 2650, endY: 400, vx: 7.2, vy: 1.2, routeIndex: 0 };
+        const storm = { x: 0, y: 0, radius: 3400, targetRadius: 360 };
 
         let obstacles = [];
-        let grindRails = [];
-        let poiLabels = [];
         let chests = [];
         let lootItems = [];
+        let grindRails = [];
         let bots = [];
         let bullets = [];
         let trailParticles = [];
@@ -960,52 +832,129 @@
         const mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
         let lastShot = 0;
 
-        function addBuilding(cx, cy, w, h, color, accent, hp = 240, label = null) {
+        function addBuilding(cx, cy, w, h, color, accent, hp = 240, label = "") {
             obstacles.push({
-                x: cx - w / 2,
-                y: cy - h / 2,
-                w,
-                h,
-                color,
-                accent,
-                hp,
-                label,
-                isTree: false,
-                isRect: true
+                x: cx - w / 2, y: cy - h / 2, w, h,
+                color, accent, hp, isTree: false, isRect: true, label
             });
         }
 
-        function addGrindRail(x1, y1, x2, y2, color = "#38bdf8") {
-            grindRails.push({ x1, y1, x2, y2, color });
+        function buildPois() {
+            const rr = pois[0];
+            addBuilding(rr.x - 150, rr.y, 150, 110, rr.wall, rr.accent, 260, "RAIN A");
+            addBuilding(rr.x + 150, rr.y, 150, 110, rr.wall, rr.accent, 260, "RAIN B");
+            chests.push({ x: rr.x - 150, y: rr.y + 72, opened: false });
+            chests.push({ x: rr.x + 150, y: rr.y + 72, opened: false });
+
+            const cc = pois[1];
+            addBuilding(cc.x - 150, cc.y - 110, 120, 85, cc.wall, cc.accent);
+            addBuilding(cc.x + 150, cc.y - 110, 120, 85, cc.wall, cc.accent);
+            addBuilding(cc.x - 150, cc.y + 110, 120, 85, cc.wall, cc.accent);
+            addBuilding(cc.x + 150, cc.y + 110, 120, 85, cc.wall, cc.accent);
+            chests.push({ x: cc.x, y: cc.y, opened: false });
+
+            const bb = pois[2];
+            addBuilding(bb.x - 210, bb.y - 160, 140, 100, bb.wall, bb.accent);
+            addBuilding(bb.x + 210, bb.y - 160, 140, 100, bb.wall, bb.accent);
+            addBuilding(bb.x - 210, bb.y + 160, 140, 100, bb.wall, bb.accent);
+            addBuilding(bb.x + 210, bb.y + 160, 140, 100, bb.wall, bb.accent);
+            grindRails.push({
+                points: [
+                    { x: bb.x - 320, y: bb.y - 220 },
+                    { x: bb.x, y: bb.y - 260 },
+                    { x: bb.x + 320, y: bb.y - 220 },
+                    { x: bb.x + 340, y: bb.y + 220 },
+                    { x: bb.x, y: bb.y + 260 },
+                    { x: bb.x - 320, y: bb.y + 220 }
+                ],
+                closed: true,
+                color: "#38bdf8"
+            });
+            grindRails.push({
+                points: [
+                    { x: bb.x - 260, y: bb.y },
+                    { x: bb.x, y: bb.y - 70 },
+                    { x: bb.x + 260, y: bb.y }
+                ],
+                closed: false,
+                color: "#facc15"
+            });
+            chests.push({ x: bb.x, y: bb.y, opened: false });
+
+            const pp = pois[3];
+            addBuilding(pp.x - 220, pp.y - 220, 125, 95, pp.wall, pp.accent);
+            addBuilding(pp.x + 220, pp.y + 220, 125, 95, pp.wall, pp.accent);
+            chests.push({ x: pp.x - 220, y: pp.y - 150, opened: false });
+            chests.push({ x: pp.x + 220, y: pp.y + 150, opened: false });
+
+            const ss = pois[4];
+            addBuilding(ss.x, ss.y, 240, 200, ss.wall, ss.accent, 520, "SANCTUM");
+            chests.push({ x: ss.x - 140, y: ss.y, opened: false });
+            chests.push({ x: ss.x + 140, y: ss.y, opened: false });
+            chests.push({ x: ss.x, y: ss.y - 125, opened: false });
+
+            const lt = pois[5];
+            const loungeSpots = [
+                [-200, -180], [-60, -190], [90, -180], [210, -150],
+                [-210, -20], [-60, 0], [85, -10], [210, 20],
+                [-190, 150], [-40, 175], [110, 165], [215, 160]
+            ];
+            loungeSpots.forEach(([ox, oy], idx) => {
+                addBuilding(lt.x + ox, lt.y + oy, 78, 62, lt.wall, lt.accent, 180, idx % 3 === 0 ? "LOUNGE" : "");
+            });
+            chests.push({ x: lt.x, y: lt.y + 80, opened: false });
+            chests.push({ x: lt.x - 120, y: lt.y - 90, opened: false });
+
+            const sw = pois[6];
+            obstacles.push({
+                x: sw.x - 155, y: sw.y - 52, w: 310, h: 104,
+                color: "#e2e8f0", accent: "#38bdf8", hp: 600, isTree: false, isRect: true, isBoat: true, label: "SS SHOCKWAVE"
+            });
+            addBuilding(sw.x - 45, sw.y - 26, 95, 52, "#0284c7", "#facc15", 320, "BRIDGE");
+            chests.push({ x: sw.x - 180, y: sw.y, opened: false });
+            chests.push({ x: sw.x + 180, y: sw.y, opened: false });
+
+            const ff = pois[7];
+            addBuilding(ff.x - 115, ff.y, 145, 115, "#b91c1c", "#fb923c", 280, "BARN 1");
+            addBuilding(ff.x + 115, ff.y, 145, 115, "#991b1b", "#fb923c", 280, "BARN 2");
+            chests.push({ x: ff.x - 115, y: ff.y + 82, opened: false });
+            chests.push({ x: ff.x + 115, y: ff.y + 82, opened: false });
+
+            const ll = pois[8];
+            addBuilding(ll.x - 190, ll.y - 110, 125, 90, "#78350f", "#fbbf24", 220, "LATTE 1");
+            addBuilding(ll.x + 190, ll.y - 110, 125, 90, "#92400e", "#fbbf24", 220, "LATTE 2");
+            addBuilding(ll.x, ll.y + 155, 135, 95, "#78350f", "#fbbf24", 220, "LATTE 3");
+            chests.push({ x: ll.x - 190, y: ll.y - 45, opened: false });
+            chests.push({ x: ll.x + 190, y: ll.y - 45, opened: false });
+            chests.push({ x: ll.x, y: ll.y + 95, opened: false });
         }
 
         function initWorld() {
             obstacles = [];
-            grindRails = [];
-            poiLabels = [];
             chests = [];
             lootItems = [];
+            grindRails = [];
             bots = [];
             bullets = [];
             trailParticles = [];
             floatingTexts = [];
 
-            // Randomly select one of the 8 Battle Bus routes across the 5600x5600 island
-            const route = busRoutes[Math.floor(Math.random() * busRoutes.length)];
+            const routeIndex = Math.floor(Math.random() * busRoutes.length);
+            const route = busRoutes[routeIndex];
             const dx = route.endX - route.startX;
             const dy = route.endY - route.startY;
-            const routeLen = Math.hypot(dx, dy) || 1;
-            const busSpeed = 8.5;
+            const dist = Math.hypot(dx, dy) || 1;
+            const busSpeed = 7.4;
 
-            bus.routeName = route.name;
+            bus.routeIndex = routeIndex;
             bus.startX = route.startX;
             bus.startY = route.startY;
             bus.endX = route.endX;
             bus.endY = route.endY;
             bus.x = route.startX;
             bus.y = route.startY;
-            bus.vx = (dx / routeLen) * busSpeed;
-            bus.vy = (dy / routeLen) * busSpeed;
+            bus.vx = (dx / dist) * busSpeed;
+            bus.vy = (dy / dist) * busSpeed;
 
             player.x = bus.x;
             player.y = bus.y;
@@ -1023,181 +972,96 @@
             player.shieldCans = 1;
             player.reloading = false;
             player.emoteTimer = 0;
-            player.ridingRail = null;
-            player.railT = 0;
+            player.onRail = false;
+            player.railIndex = -1;
+            player.railProgress = 0;
             player.railDir = 1;
+            player.railCooldown = 0;
 
-            storm.x = 0;
-            storm.y = 0;
-            storm.radius = 3800;
-            storm.targetRadius = 350;
+            storm.x = (Math.random() - 0.5) * 900;
+            storm.y = (Math.random() - 0.5) * 900;
+            storm.radius = 3400;
 
-            // Build all 9 custom POIs with their specific architecture and landmarks
-            pois.forEach(p => {
-                if (p.name === "Reality Rain") {
-                    // Two distinct buildings
-                    addBuilding(p.x - 135, p.y, 140, 120, "#6b21a8", "#ec4899", 280, "R1");
-                    addBuilding(p.x + 135, p.y, 140, 120, "#4c1d95", "#f472b6", 280, "R2");
-                    chests.push({ x: p.x - 135, y: p.y - 80, opened: false });
-                    chests.push({ x: p.x + 135, y: p.y + 80, opened: false });
-                } else if (p.name === "Stones Sanctum") {
-                    // One big central building
-                    addBuilding(p.x, p.y, 250, 220, "#57534e", "#2dd4bf", 500, "SANCTUM");
-                    chests.push({ x: p.x - 95, y: p.y - 95, opened: false });
-                    chests.push({ x: p.x + 95, y: p.y + 95, opened: false });
-                } else if (p.name === "Cursed Cavern") {
-                    // Normal multi-building layout
-                    addBuilding(p.x - 140, p.y - 120, 110, 90, p.wall, p.accent, 240);
-                    addBuilding(p.x + 140, p.y - 120, 110, 90, p.wall, p.accent, 240);
-                    addBuilding(p.x - 140, p.y + 120, 110, 90, p.wall, p.accent, 240);
-                    addBuilding(p.x + 140, p.y + 120, 110, 90, p.wall, p.accent, 240);
-                    chests.push({ x: p.x, y: p.y, opened: false });
-                    chests.push({ x: p.x + 140, y: p.y - 120, opened: false });
-                } else if (p.name === "Blue Bell Bluffs") {
-                    // Large POI with interactive grind rails and bluff structures
-                    addBuilding(p.x - 210, p.y - 170, 135, 105, "#0369a1", "#7dd3fc", 280);
-                    addBuilding(p.x + 210, p.y + 170, 135, 105, "#0369a1", "#7dd3fc", 280);
-                    addGrindRail(p.x - 280, p.y - 120, p.x + 280, p.y - 120, "#38bdf8");
-                    addGrindRail(p.x - 280, p.y + 120, p.x + 280, p.y + 120, "#38bdf8");
-                    addGrindRail(p.x, p.y - 240, p.x, p.y + 240, "#67e8f9");
-                    chests.push({ x: p.x, y: p.y, opened: false });
-                    chests.push({ x: p.x - 210, y: p.y - 170, opened: false });
-                } else if (p.name === "Peel Point") {
-                    // Symmetrical buildings in opposite corners
-                    addBuilding(p.x - 175, p.y - 175, 125, 100, "#ca8a04", "#fef08a", 260);
-                    addBuilding(p.x + 175, p.y + 175, 125, 100, "#ca8a04", "#fef08a", 260);
-                    addBuilding(p.x + 175, p.y - 175, 105, 85, "#a16207", "#fde047", 220);
-                    addBuilding(p.x - 175, p.y + 175, 105, 85, "#a16207", "#fde047", 220);
-                    chests.push({ x: p.x - 175, y: p.y - 175, opened: false });
-                    chests.push({ x: p.x + 175, y: p.y + 175, opened: false });
-                } else if (p.name === "Lougetown") {
-                    // Cluster of lots of small buildings
-                    const smallOffsets = [
-                        [-190, -160], [-70, -180], [60, -170], [185, -150],
-                        [-200, 10], [-75, -15], [70, 15], [195, -5],
-                        [-175, 165], [-55, 175], [75, 160], [180, 170]
-                    ];
-                    smallOffsets.forEach(([ox, oy], idx) => {
-                        addBuilding(p.x + ox, p.y + oy, 72, 64, idx % 2 === 0 ? "#4338ca" : "#3730a3", "#c084fc", 170);
-                    });
-                    chests.push({ x: p.x, y: p.y, opened: false });
-                    chests.push({ x: p.x - 190, y: p.y - 160, opened: false });
-                } else if (p.name === "SS Shockwave") {
-                    // One large boat structure in the center (hull, deck cabin, bow)
-                    addBuilding(p.x, p.y, 310, 110, "#0284c7", "#e0f2fe", 450, "SS SHOCKWAVE");
-                    addBuilding(p.x - 30, p.y, 120, 68, "#0369a1", "#22d3ee", 300, "BRIDGE");
-                    chests.push({ x: p.x + 95, y: p.y, opened: false });
-                    chests.push({ x: p.x - 105, y: p.y, opened: false });
-                } else if (p.name === "Flaming Farms") {
-                    // Two red buildings side-by-side
-                    addBuilding(p.x - 105, p.y, 130, 125, "#dc2626", "#fb923c", 280, "BARN A");
-                    addBuilding(p.x + 105, p.y, 130, 125, "#b91c1c", "#facc15", 280, "BARN B");
-                    chests.push({ x: p.x - 105, y: p.y + 85, opened: false });
-                    chests.push({ x: p.x + 105, y: p.y - 85, opened: false });
-                } else if (p.name === "Latte Landing") {
-                    // Three coffee shops with distinct signs/accents
-                    addBuilding(p.x - 170, p.y - 110, 120, 95, "#78350f", "#fbbf24", 240, "ESPRESSO");
-                    addBuilding(p.x + 170, p.y - 110, 120, 95, "#92400e", "#fcd34d", 240, "MOCHA");
-                    addBuilding(p.x, p.y + 145, 130, 100, "#5c2609", "#f59e0b", 240, "LATTE");
-                    chests.push({ x: p.x - 170, y: p.y - 110, opened: false });
-                    chests.push({ x: p.x + 170, y: p.y - 110, opened: false });
-                    chests.push({ x: p.x, y: p.y + 145, opened: false });
+            buildPois();
+
+            for (let i = 0; i < 36; i++) {
+                const cx = (Math.random() - 0.5) * 4800;
+                const cy = (Math.random() - 0.5) * 4800;
+                if (!collidesWithObstacle(cx, cy, 24)) {
+                    chests.push({ x: cx, y: cy, opened: false });
                 }
-
-                poiLabels.push({
-                    name: p.name.toUpperCase(),
-                    x: p.x,
-                    y: p.y - p.radius + 55,
-                    color: p.accent
-                });
-            });
-
-            // Additional world chests across the 5600-unit map
-            for (let i = 0; i < 42; i++) {
-                chests.push({
-                    x: (Math.random() - 0.5) * 4800,
-                    y: (Math.random() - 0.5) * 4800,
-                    opened: false
-                });
             }
 
-            // Trees outside POIs
-            for (let i = 0; i < 340; i++) {
-                const tx = (Math.random() - 0.5) * 5100;
-                const ty = (Math.random() - 0.5) * 5100;
-                let inPoi = false;
+            for (let i = 0; i < 360; i++) {
+                const tx = (Math.random() - 0.5) * 5200;
+                const ty = (Math.random() - 0.5) * 5200;
+                let nearPoiCenter = false;
                 for (const p of pois) {
-                    if (Math.hypot(tx - p.x, ty - p.y) < p.radius + 40) {
-                        inPoi = true;
+                    if (Math.hypot(tx - p.x, ty - p.y) < 340) {
+                        nearPoiCenter = true;
                         break;
                     }
                 }
-                if (inPoi) continue;
+                if (nearPoiCenter) continue;
 
                 obstacles.push({
-                    x: tx,
-                    y: ty,
-                    w: 46,
-                    h: 46,
-                    color: "#15803d",
-                    accent: "#14532d",
-                    hp: 100,
-                    isTree: true
+                    x: tx, y: ty, w: 48, h: 48,
+                    color: "#15803d", accent: "#14532d",
+                    hp: 100, isTree: true
                 });
             }
 
-            // Weapons across the larger map
             for (let i = 0; i < 110; i++) {
+                const lx = (Math.random() - 0.5) * 4900;
+                const ly = (Math.random() - 0.5) * 4900;
+                if (collidesWithObstacle(lx, ly, 16)) continue;
                 const wType = Math.floor(Math.random() * baseWeapons.length);
                 lootItems.push({
-                    x: (Math.random() - 0.5) * 4900,
-                    y: (Math.random() - 0.5) * 4900,
-                    weapon: makeWeapon(wType, Math.floor(Math.random() * 4)),
-                    healType: null,
-                    ammoType: null
+                    x: lx, y: ly,
+                    weapon: makeWeapon(wType, Math.floor(Math.random() * 3)),
+                    healType: null, ammoType: null
                 });
             }
 
-            // Ammo boxes
             const ammoTypes = ["medium", "shells", "light", "heavy", "rockets"];
-            for (let i = 0; i < 120; i++) {
+            for (let i = 0; i < 110; i++) {
+                const lx = (Math.random() - 0.5) * 4900;
+                const ly = (Math.random() - 0.5) * 4900;
+                if (collidesWithObstacle(lx, ly, 16)) continue;
                 lootItems.push({
-                    x: (Math.random() - 0.5) * 4900,
-                    y: (Math.random() - 0.5) * 4900,
-                    weapon: null,
-                    healType: null,
+                    x: lx, y: ly,
+                    weapon: null, healType: null,
                     ammoType: ammoTypes[Math.floor(Math.random() * ammoTypes.length)]
                 });
             }
 
-            // Med Kits and Shield Cans
-            for (let i = 0; i < 55; i++) {
+            for (let i = 0; i < 45; i++) {
+                const lx = (Math.random() - 0.5) * 4900;
+                const ly = (Math.random() - 0.5) * 4900;
+                if (collidesWithObstacle(lx, ly, 16)) continue;
                 lootItems.push({
-                    x: (Math.random() - 0.5) * 4900,
-                    y: (Math.random() - 0.5) * 4900,
-                    weapon: null,
-                    ammoType: null,
+                    x: lx, y: ly,
+                    weapon: null, ammoType: null,
                     healType: Math.random() < 0.5 ? 'medKit' : 'shieldCan'
                 });
             }
 
-            // Spawn 50 hardcore bots across the map
-            for (let i = 0; i < 50; i++) {
-                const bx = (Math.random() - 0.5) * 4400;
-                const by = (Math.random() - 0.5) * 4400;
-                const wType = Math.floor(Math.random() * baseWeapons.length);
-                const rIdx = 1 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < BOT_COUNT; i++) {
+                let bx = (Math.random() - 0.5) * 4600;
+                let by = (Math.random() - 0.5) * 4600;
+                let guard = 0;
+                while (collidesWithObstacle(bx, by, 22) && guard < 20) {
+                    bx = (Math.random() - 0.5) * 4600;
+                    by = (Math.random() - 0.5) * 4600;
+                    guard++;
+                }
                 bots.push({
-                    x: bx,
-                    y: by,
-                    angle: Math.random() * Math.PI * 2,
-                    hp: 140,
-                    shield: 100,
-                    radius: 18,
-                    weapon: makeWeapon(wType, rIdx),
-                    cooldown: 45 + Math.floor(Math.random() * 35),
+                    x: bx, y: by, angle: Math.random() * Math.PI * 2,
+                    hp: 140, shield: 100, radius: 18,
+                    weapon: makeWeapon(i % baseWeapons.length, Math.min(4, 1 + (i % 4))),
+                    cooldown: 55 + (i % 25),
                     wanderAngle: Math.random() * Math.PI * 2,
-                    wanderTimer: 60 + Math.floor(Math.random() * 60)
+                    wanderTimer: 80 + (i % 40)
                 });
             }
 
@@ -1221,25 +1085,26 @@
         }
 
         function updateHUD() {
-            document.getElementById("alive-count").textContent = bots.length + (player.hp > 0 ? 1 : 0);
-            document.getElementById("elims").textContent = player.elims;
-            document.getElementById("hud-gold").textContent = formatGold(saveData.gold);
-            document.getElementById("shield").textContent = Math.max(0, Math.round(player.shield));
-            document.getElementById("hp").textContent = Math.max(0, Math.round(player.hp));
-            document.getElementById("ammo-medium").textContent = player.ammo.medium;
-            document.getElementById("ammo-shells").textContent = player.ammo.shells;
-            document.getElementById("ammo-light").textContent = player.ammo.light;
-            document.getElementById("ammo-heavy").textContent = player.ammo.heavy;
-            document.getElementById("ammo-rockets").textContent = player.ammo.rockets;
-            document.getElementById("hud-medkits").textContent = player.medKits;
-            document.getElementById("hud-shieldcans").textContent = player.shieldCans;
+            document.getElementById("alive-count").innerText = bots.length + (player.hp > 0 ? 1 : 0);
+            document.getElementById("elims").innerText = player.elims;
+            document.getElementById("hud-gold").innerText = formatGold(saveData.gold);
+            document.getElementById("shield").innerText = Math.max(0, Math.round(player.shield));
+            document.getElementById("hp").innerText = Math.max(0, Math.round(player.hp));
+            document.getElementById("ammo-medium").innerText = player.ammo.medium;
+            document.getElementById("ammo-shells").innerText = player.ammo.shells;
+            document.getElementById("ammo-light").innerText = player.ammo.light;
+            document.getElementById("ammo-heavy").innerText = player.ammo.heavy;
+            document.getElementById("ammo-rockets").innerText = player.ammo.rockets;
+            document.getElementById("hud-medkits").innerText = player.medKits;
+            document.getElementById("hud-shieldcans").innerText = player.shieldCans;
 
             for (let i = 0; i < 7; i++) {
                 const w = player.inventory[i];
                 const el = document.getElementById(`slot-${i}`);
-                if (w && w.name) {
-                    const statusText = player.reloading && i === player.slot ? "Reloading..." : `${w.currentMag}/${w.mag}`;
-                    el.innerHTML = `[${i + 1}] ${w.name}<br><small>${statusText}</small>`;
+                if (!el) continue;
+                if (w) {
+                    const ammoLabel = player.reloading && i === player.slot ? "Reloading..." : `${w.currentMag}/${w.mag}`;
+                    el.innerHTML = `[${i + 1}] ${w.rarityName} ${w.name}<br><small>${ammoLabel}</small>`;
                     el.style.borderColor = i === player.slot ? "#facc15" : w.rarityHex;
                 } else {
                     el.innerHTML = `[${i + 1}] Empty`;
@@ -1256,14 +1121,19 @@
         window.addEventListener("mousedown", () => { mouse.down = true; });
         window.addEventListener("mouseup", () => { mouse.down = false; });
 
+        function ejectFromBus() {
+            gameState = 'SKYDIVING';
+            const banner = document.getElementById("banner");
+            if (banner) banner.innerText = "SKYDIVING — Press SPACEBAR to Open Glider!";
+        }
+
         window.addEventListener("keydown", e => {
             if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
             const k = e.key.toLowerCase();
-            keys[k] = true;
-            keys[e.code] = true;
+            keys[k] = true; keys[e.code] = true;
 
             if (k >= '1' && k <= '7') {
-                player.slot = parseInt(k) - 1;
+                player.slot = parseInt(k, 10) - 1;
                 player.reloading = false;
                 updateHUD();
             }
@@ -1271,63 +1141,201 @@
             if (e.code === "Space") {
                 const banner = document.getElementById("banner");
                 if (gameState === 'BUS') {
-                    gameState = 'SKYDIVING';
-                    banner.innerText = "SKYDIVING — Press SPACEBAR to Open Glider!";
+                    ejectFromBus();
+                } else if (player.onRail && gameState === 'PLAYING') {
+                    dismountGrindRail();
                 } else if (gameState === 'SKYDIVING') {
                     gameState = 'GLIDING';
-                    banner.innerText = "GLIDING — Steering to Landing Zone!";
+                    if (banner) banner.innerText = "GLIDING — Steering to Landing Zone!";
                 } else if (gameState === 'GLIDING') {
                     gameState = 'SKYDIVING';
-                    banner.innerText = "SKYDIVING — Press SPACEBAR to Open Glider!";
-                } else if (gameState === 'PLAYING' && player.ridingRail) {
-                    dismountGrindRail(true);
+                    if (banner) banner.innerText = "SKYDIVING — Press SPACEBAR to Open Glider!";
                 }
             }
 
             if (k === 'e' && gameState === 'PLAYING') interact();
-        function dismountGrindRail(withHop = false) {
-            if (!player.ridingRail) return;
-            const rail = player.ridingRail;
-            player.ridingRail = null;
-            if (withHop) {
-                const railAngle = Math.atan2(rail.y2 - rail.y1, rail.x2 - rail.x1);
-                const perpAngle = railAngle + Math.PI / 2;
-                const pushDist = 28;
-                const candX = player.x + Math.cos(perpAngle) * pushDist;
-                const candY = player.y + Math.sin(perpAngle) * pushDist;
-                if (!collidesWithObstacle(candX, candY, player.radius)) {
-                    player.x = candX;
-                    player.y = candY;
-                } else if (!collidesWithObstacle(player.x - Math.cos(perpAngle) * pushDist, player.y - Math.sin(perpAngle) * pushDist, player.radius)) {
-                    player.x -= Math.cos(perpAngle) * pushDist;
-                    player.y -= Math.sin(perpAngle) * pushDist;
+            if (k === 'r' && gameState === 'PLAYING') reloadWeapon();
+            if (k === 'q' && gameState === 'PLAYING') player.emoteTimer = 120;
+            if (k === 'h' && gameState === 'PLAYING' && player.medKits > 0 && player.hp < 100) {
+                player.medKits--;
+                player.hp = Math.min(100, player.hp + 50);
+                floatingTexts.push({ x: player.x, y: player.y - 25, text: "+50 HP", color: "#4ade80", alpha: 1 });
+                updateHUD();
+            }
+            if (k === 'j' && gameState === 'PLAYING' && player.shieldCans > 0 && player.shield < 100) {
+                player.shieldCans--;
+                player.shield = Math.min(100, player.shield + 50);
+                floatingTexts.push({ x: player.x, y: player.y - 25, text: "+50 SHIELD", color: "#38bdf8", alpha: 1 });
+                updateHUD();
+            }
+            if (k === 'b' && gameState === 'PLAYING') player.emoteTimer = 120;
+            if (k === 'm') {
+                musicEnabled = !musicEnabled;
+                if (musicEnabled) startEquippedMusic();
+                else stopMusic();
+            }
+        });
+
+        window.addEventListener("keyup", e => {
+            keys[e.key.toLowerCase()] = false;
+            keys[e.code] = false;
+        });
+
+        function projectPointOntoSegment(px, py, ax, ay, bx, by) {
+            const abx = bx - ax;
+            const aby = by - ay;
+            const lenSq = abx * abx + aby * aby;
+            if (lenSq === 0) return { x: ax, y: ay, t: 0, dist: Math.hypot(px - ax, py - ay) };
+            const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+            const projX = ax + abx * t;
+            const projY = ay + aby * t;
+            return { x: projX, y: projY, t, dist: Math.hypot(px - projX, py - projY) };
+        }
+
+        function findNearestGrindRail(px, py, maxDist = 54) {
+            let best = null;
+            for (let rIdx = 0; rIdx < grindRails.length; rIdx++) {
+                const rail = grindRails[rIdx];
+                const segCount = rail.closed ? rail.points.length : rail.points.length - 1;
+                for (let sIdx = 0; sIdx < segCount; sIdx++) {
+                    const a = rail.points[sIdx];
+                    const b = rail.points[(sIdx + 1) % rail.points.length];
+                    const proj = projectPointOntoSegment(px, py, a.x, a.y, b.x, b.y);
+                    if (proj.dist <= maxDist && (!best || proj.dist < best.dist)) {
+                        best = {
+                            railIndex: rIdx,
+                            segmentIndex: sIdx,
+                            t: proj.t,
+                            x: proj.x,
+                            y: proj.y,
+                            dist: proj.dist,
+                            ax: a.x,
+                            ay: a.y,
+                            bx: b.x,
+                            by: b.y
+                        };
+                    }
                 }
-                floatingTexts.push({ x: player.x, y: player.y - 25, text: "RAIL HOP!", color: "#38bdf8", alpha: 1 });
+            }
+            return best;
+        }
+
+        function mountGrindRail(match) {
+            player.onRail = true;
+            player.railIndex = match.railIndex;
+            player.railSegment = match.segmentIndex;
+            player.railT = match.t;
+            const segAngle = Math.atan2(match.by - match.ay, match.bx - match.ax);
+            const lookDiff = Math.atan2(Math.sin(player.angle - segAngle), Math.cos(player.angle - segAngle));
+            player.railDir = Math.abs(lookDiff) > Math.PI / 2 ? -1 : 1;
+            player.x = match.x;
+            player.y = match.y;
+            floatingTexts.push({ x: player.x, y: player.y - 28, text: "GRIND RAIL!", color: "#38bdf8", alpha: 1.1 });
+        }
+
+        function dismountGrindRail() {
+            const rail = grindRails[player.railIndex];
+            player.onRail = false;
+            player.railIndex = -1;
+            player.railCooldown = 25;
+            if (rail) {
+                const a = rail.points[player.railSegment % rail.points.length];
+                const b = rail.points[(player.railSegment + 1) % rail.points.length];
+                const tangent = Math.atan2(b.y - a.y, b.x - a.x) + (player.railDir < 0 ? Math.PI : 0);
+                const nx = player.x + Math.cos(tangent) * 26;
+                const ny = player.y + Math.sin(tangent) * 26;
+                if (!collidesWithObstacle(nx, ny, player.radius)) {
+                    player.x = nx;
+                    player.y = ny;
+                }
+            }
+        }
+
+        function updateGrindRailMovement() {
+            const rail = grindRails[player.railIndex];
+            if (!rail) {
+                player.onRail = false;
+                return;
+            }
+
+            if (keys['a'] || keys['ArrowLeft']) player.railDir = -1;
+            if (keys['d'] || keys['ArrowRight']) player.railDir = 1;
+
+            let remainingSpeed = 11.5 * player.railDir;
+            let safety = 0;
+
+            while (Math.abs(remainingSpeed) > 0.001 && safety < 8) {
+                safety++;
+                const segCount = rail.closed ? rail.points.length : rail.points.length - 1;
+                const a = rail.points[player.railSegment % rail.points.length];
+                const b = rail.points[(player.railSegment + 1) % rail.points.length];
+                const segLen = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+                const dt = remainingSpeed / segLen;
+                const nextT = player.railT + dt;
+
+                if (nextT >= 0 && nextT <= 1) {
+                    player.railT = nextT;
+                    remainingSpeed = 0;
+                } else if (nextT > 1) {
+                    const overshoot = (nextT - 1) * segLen;
+                    if (player.railSegment + 1 < segCount) {
+                        player.railSegment++;
+                        player.railT = 0;
+                        remainingSpeed = overshoot;
+                    } else if (rail.closed) {
+                        player.railSegment = (player.railSegment + 1) % segCount;
+                        player.railT = 0;
+                        remainingSpeed = overshoot;
+                    } else {
+                        player.railT = 1;
+                        dismountGrindRail();
+                        break;
+                    }
+                } else {
+                    const undershoot = nextT * segLen;
+                    if (player.railSegment > 0) {
+                        player.railSegment--;
+                        player.railT = 1;
+                        remainingSpeed = undershoot;
+                    } else if (rail.closed) {
+                        player.railSegment = segCount - 1;
+                        player.railT = 1;
+                        remainingSpeed = undershoot;
+                    } else {
+                        player.railT = 0;
+                        dismountGrindRail();
+                        break;
+                    }
+                }
+            }
+
+            if (player.onRail) {
+                const a = rail.points[player.railSegment % rail.points.length];
+                const b = rail.points[(player.railSegment + 1) % rail.points.length];
+                player.x = a.x + (b.x - a.x) * player.railT;
+                player.y = a.y + (b.y - a.y) * player.railT;
+                if (Math.random() < 0.7) {
+                    trailParticles.push({
+                        x: player.x + (Math.random() - 0.5) * 10,
+                        y: player.y + (Math.random() - 0.5) * 10,
+                        color: Math.random() < 0.5 ? "#38bdf8" : "#facc15",
+                        size: 5 + Math.random() * 4,
+                        alpha: 0.95
+                    });
+                }
             }
         }
 
         function interact() {
-            // If currently riding a grind rail, pressing E dismounts cleanly
-            if (player.ridingRail) {
-                dismountGrindRail(true);
+            if (player.onRail) {
+                dismountGrindRail();
                 return;
             }
 
-            // Check nearby grind rails to mount when pressing E
-            for (const rail of grindRails) {
-                const info = getClosestPointOnSegment(player.x, player.y, rail.x1, rail.y1, rail.x2, rail.y2);
-                if (info.dist < 46) {
-                    player.ridingRail = rail;
-                    player.railT = info.t;
-                    // Align travel direction with player's aim or movement direction
-                    const railDx = rail.x2 - rail.x1;
-                    const railDy = rail.y2 - rail.y1;
-                    const aimDx = Math.cos(player.angle);
-                    const aimDy = Math.sin(player.angle);
-                    player.railDir = (railDx * aimDx + railDy * aimDy) >= 0 ? 1 : -1;
-                    player.x = info.x;
-                    player.y = info.y;
-                    floatingTexts.push({ x: player.x, y: player.y - 25, text: "GRINDING!", color: "#38bdf8", alpha: 1 });
+            if (player.railCooldown <= 0) {
+                const nearestRail = findNearestGrindRail(player.x, player.y, 56);
+                if (nearestRail) {
+                    mountGrindRail(nearestRail);
                     return;
                 }
             }
@@ -1336,7 +1344,7 @@
                 if (!c.opened && Math.hypot(player.x - c.x, player.y - c.y) < 65) {
                     c.opened = true;
                     const wType = Math.floor(Math.random() * baseWeapons.length);
-                    const gun = makeWeapon(wType, 2 + Math.floor(Math.random() * 4));
+                    const gun = makeWeapon(wType, 2 + Math.floor(Math.random() * 3));
                     lootItems.push({ x: c.x + 25, y: c.y + 15, weapon: gun, healType: null, ammoType: null });
                     lootItems.push({ x: c.x - 25, y: c.y + 15, weapon: null, healType: null, ammoType: gun.ammo });
                     lootItems.push({ x: c.x, y: c.y - 25, weapon: null, healType: Math.random() < 0.5 ? 'medKit' : 'shieldCan', ammoType: null });
@@ -1393,66 +1401,79 @@
                     const cy = ob.isRect ? ob.y + ob.h / 2 : ob.y;
                     if (Math.hypot(hx - cx, hy - cy) < (ob.w / 2 + 30)) {
                         ob.hp -= 35;
-        // Closest point and parameter t on segment (x1, y1)-(x2, y2) for grind rails
-        function getClosestPointOnSegment(px, py, x1, y1, x2, y2) {
-            const l2 = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
-            if (l2 === 0) return { x: x1, y: y1, t: 0, dist: Math.hypot(px - x1, py - y1) };
-            let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
-            t = Math.max(0, Math.min(1, t));
-            const cx = x1 + t * (x2 - x1);
-            const cy = y1 + t * (y2 - y1);
-            return { x: cx, y: cy, t, dist: Math.hypot(px - cx, py - cy) };
-        }
-
-        // Safely push landing player outside any building or obstacle so they never land on roofs or get stuck
-        function resolveLandingPosition() {
-            const pad = player.radius + 8;
-            for (let iter = 0; iter < 12; iter++) {
-                let adjusted = false;
-
-                // Clamp inside island boundary
-                const maxBound = MAP_SIZE / 2 - pad;
-                if (player.x < -maxBound) { player.x = -maxBound; adjusted = true; }
-                if (player.x > maxBound) { player.x = maxBound; adjusted = true; }
-                if (player.y < -maxBound) { player.y = -maxBound; adjusted = true; }
-                if (player.y > maxBound) { player.y = maxBound; adjusted = true; }
-
-                for (const ob of obstacles) {
-                    if (ob.isRect) {
-                        const left = ob.x - pad;
-                        const right = ob.x + ob.w + pad;
-                        const top = ob.y - pad;
-                        const bottom = ob.y + ob.h + pad;
-
-                        if (player.x > left && player.x < right && player.y > top && player.y < bottom) {
-                            const distLeft = player.x - left;
-                            const distRight = right - player.x;
-                            const distTop = player.y - top;
-                            const distBottom = bottom - player.y;
-                            const minDist = Math.min(distLeft, distRight, distTop, distBottom);
-
-                            if (minDist === distLeft) player.x = left;
-                            else if (minDist === distRight) player.x = right;
-                            else if (minDist === distTop) player.y = top;
-                            else player.y = bottom;
-
-                            adjusted = true;
-                        }
-                    } else {
-                        const dx = player.x - ob.x;
-                        const dy = player.y - ob.y;
-                        const dist = Math.hypot(dx, dy);
-                        const minSep = ob.w / 2 + pad;
-                        if (dist < minSep) {
-                            const ang = dist > 0.001 ? Math.atan2(dy, dx) : 0;
-                            player.x = ob.x + Math.cos(ang) * minSep;
-                            player.y = ob.y + Math.sin(ang) * minSep;
-                            adjusted = true;
-                        }
+                        if (ob.hp <= 0) obstacles.splice(i, 1);
+                        updateHUD();
+                        break;
                     }
                 }
-                if (!adjusted) break;
+                return;
             }
+
+            if (w.currentMag <= 0) {
+                if (!player.reloading && player.ammo[w.ammo] > 0) reloadWeapon();
+                return;
+            }
+
+            if (player.reloading || now - lastShot < w.rate) return;
+            lastShot = now;
+            w.currentMag--;
+            updateHUD();
+
+            if (w.currentMag <= 0 && player.ammo[w.ammo] > 0) reloadWeapon();
+
+            const equippedWrap = getEquippedItem("wrap");
+            const bulletColor = equippedWrap && equippedWrap.color ? equippedWrap.color : w.rarityHex;
+
+            for (let p = 0; p < w.pellets; p++) {
+                const spreadAngle = player.angle + (Math.random() - 0.5) * w.spread;
+                bullets.push({
+                    x: player.x + Math.cos(player.angle) * 24,
+                    y: player.y + Math.sin(player.angle) * 24,
+                    vx: Math.cos(spreadAngle) * w.speed,
+                    vy: Math.sin(spreadAngle) * w.speed,
+                    damage: w.damage,
+                    color: bulletColor,
+                    fromPlayer: true,
+                    life: 55,
+                    explosive: w.explosive
+                });
+            }
+        }
+
+        function collidesWithObstacle(nx, ny, radius) {
+            if (Math.abs(nx) > MAP_SIZE / 2 - radius || Math.abs(ny) > MAP_SIZE / 2 - radius) return true;
+            for (const ob of obstacles) {
+                if (ob.isRect) {
+                    const closestX = Math.max(ob.x, Math.min(nx, ob.x + ob.w));
+                    const closestY = Math.max(ob.y, Math.min(ny, ob.y + ob.h));
+                    if (Math.hypot(nx - closestX, ny - closestY) < radius) return true;
+                } else {
+                    if (Math.hypot(nx - ob.x, ny - ob.y) < (ob.w / 2 + radius)) return true;
+                }
+            }
+            return false;
+        }
+
+        function resolveLandingPosition(lx, ly, radius) {
+            const clampedX = Math.max(-MAP_SIZE / 2 + radius + 8, Math.min(MAP_SIZE / 2 - radius - 8, lx));
+            const clampedY = Math.max(-MAP_SIZE / 2 + radius + 8, Math.min(MAP_SIZE / 2 - radius - 8, ly));
+            if (!collidesWithObstacle(clampedX, clampedY, radius)) {
+                return { x: clampedX, y: clampedY };
+            }
+
+            for (let ring = 1; ring <= 14; ring++) {
+                const stepDist = ring * 18;
+                for (let a = 0; a < 24; a++) {
+                    const ang = (a / 24) * Math.PI * 2;
+                    const tx = Math.max(-MAP_SIZE / 2 + radius + 8, Math.min(MAP_SIZE / 2 - radius - 8, clampedX + Math.cos(ang) * stepDist));
+                    const ty = Math.max(-MAP_SIZE / 2 + radius + 8, Math.min(MAP_SIZE / 2 - radius - 8, clampedY + Math.sin(ang) * stepDist));
+                    if (!collidesWithObstacle(tx, ty, radius)) {
+                        return { x: tx, y: ty };
+                    }
+                }
+            }
+
+            return { x: clampedX, y: clampedY };
         }
 
         function update() {
@@ -1460,7 +1481,7 @@
 
             player.angle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
             if (player.emoteTimer > 0) player.emoteTimer--;
-            if (player.grindBoostTimer > 0) player.grindBoostTimer--;
+            if (player.railCooldown > 0) player.railCooldown--;
 
             const targetPetX = player.x - Math.cos(player.angle) * 32 - Math.sin(player.angle) * 26;
             const targetPetY = player.y - Math.sin(player.angle) * 32 + Math.cos(player.angle) * 26;
@@ -1468,7 +1489,7 @@
             player.petY += (targetPetY - player.petY) * 0.14;
 
             const equippedTrail = getEquippedItem("trail");
-            if (equippedTrail && equippedTrail.color && (gameState === 'SKYDIVING' || gameState === 'GLIDING' || keys['w'] || keys['a'] || keys['s'] || keys['d'])) {
+            if (!player.onRail && equippedTrail && equippedTrail.color && (gameState === 'SKYDIVING' || gameState === 'GLIDING' || keys['w'] || keys['a'] || keys['s'] || keys['d'])) {
                 if (Math.random() < 0.65) {
                     trailParticles.push({
                         x: player.x + (Math.random() - 0.5) * 14,
@@ -1497,18 +1518,16 @@
                 bus.y += bus.vy;
                 player.x = bus.x;
                 player.y = bus.y;
-
-                // Automatically eject player into skydiving once the bus reaches or passes its exit endpoint
-                const remDot = (bus.endX - bus.x) * bus.vx + (bus.endY - bus.y) * bus.vy;
-                if (remDot <= 0) {
-                    gameState = 'SKYDIVING';
-                    document.getElementById("banner").innerText = "SKYDIVING — Press SPACEBAR to Open Glider!";
+                const progressDot = ((bus.x - bus.startX) * (bus.endX - bus.startX) + (bus.y - bus.startY) * (bus.endY - bus.startY)) /
+                    Math.max(1, Math.hypot(bus.endX - bus.startX, bus.endY - bus.startY) ** 2);
+                if (progressDot >= 1) {
+                    ejectFromBus();
                 }
                 return;
             }
 
             if (gameState === 'SKYDIVING' || gameState === 'GLIDING') {
-                const airSpeed = gameState === 'GLIDING' ? 7.2 : 4.8;
+                const airSpeed = gameState === 'GLIDING' ? 6.8 : 4.5;
                 const fallRate = gameState === 'GLIDING' ? 0.35 : 1.1;
 
                 let mx = 0, my = 0;
@@ -1529,7 +1548,9 @@
                 }
                 if (player.altitude <= 0) {
                     player.altitude = 0;
-                    resolveLandingPosition();
+                    const safePos = resolveLandingPosition(player.x, player.y, player.radius);
+                    player.x = safePos.x;
+                    player.y = safePos.y;
                     gameState = 'PLAYING';
                     document.getElementById("banner").style.display = "none";
                     updateHUD();
@@ -1538,50 +1559,8 @@
             }
 
             if (gameState === 'PLAYING') {
-                if (player.ridingRail) {
-                    const rail = player.ridingRail;
-                    const railLen = Math.hypot(rail.x2 - rail.x1, rail.y2 - rail.y1);
-                    const grindSpeed = 10.5;
-
-                    // Allow steering direction reversal along the rail with WASD
-                    let inputX = 0, inputY = 0;
-                    if (keys['w'] || keys['ArrowUp']) inputY -= 1;
-                    if (keys['s'] || keys['ArrowDown']) inputY += 1;
-                    if (keys['a'] || keys['ArrowLeft']) inputX -= 1;
-                    if (keys['d'] || keys['ArrowRight']) inputX += 1;
-                    if (inputX !== 0 || inputY !== 0) {
-                        const rdx = rail.x2 - rail.x1;
-                        const rdy = rail.y2 - rail.y1;
-                        const dot = inputX * rdx + inputY * rdy;
-                        if (Math.abs(dot) > 10) {
-                            player.railDir = dot > 0 ? 1 : -1;
-                        }
-                    }
-
-                    player.railT += (grindSpeed / Math.max(1, railLen)) * player.railDir;
-
-                    // Bounce smoothly at rail endpoints so player can keep grinding or jump off
-                    if (player.railT >= 1) {
-                        player.railT = 1;
-                        player.railDir = -1;
-                    } else if (player.railT <= 0) {
-                        player.railT = 0;
-                        player.railDir = 1;
-                    }
-
-                    player.x = rail.x1 + (rail.x2 - rail.x1) * player.railT;
-                    player.y = rail.y1 + (rail.y2 - rail.y1) * player.railT;
-
-                    // Spawn electric grind sparks under the player
-                    if (Math.random() < 0.85) {
-                        trailParticles.push({
-                            x: player.x + (Math.random() - 0.5) * 10,
-                            y: player.y + (Math.random() - 0.5) * 10,
-                            color: Math.random() < 0.5 ? "#38bdf8" : "#facc15",
-                            size: 5 + Math.random() * 4,
-                            alpha: 1.0
-                        });
-                    }
+                if (player.onRail) {
+                    updateGrindRailMovement();
                 } else {
                     let mx = 0, my = 0;
                     if (keys['w'] || keys['ArrowUp']) my -= 1;
@@ -1631,26 +1610,21 @@
 
                 const promptEl = document.getElementById("prompt");
                 let showPrompt = false;
-                if (player.ridingRail) {
+                if (player.onRail) {
                     promptEl.innerText = "[E] or [SPACE] Dismount Grind Rail";
                     showPrompt = true;
-                }
-                if (!showPrompt) {
-                    for (const rail of grindRails) {
-                        const info = getClosestPointOnSegment(player.x, player.y, rail.x1, rail.y1, rail.x2, rail.y2);
-                        if (info.dist < 46) {
-                            promptEl.innerText = "[E] Ride Grind Rail";
-                            showPrompt = true;
-                            break;
-                        }
+                } else {
+                    const nearRail = player.railCooldown <= 0 ? findNearestGrindRail(player.x, player.y, 56) : null;
+                    if (nearRail) {
+                        promptEl.innerText = "[E] Ride Grind Rail";
+                        showPrompt = true;
                     }
                 }
                 if (!showPrompt) {
                     for (const c of chests) {
                         if (!c.opened && Math.hypot(player.x - c.x, player.y - c.y) < 65) {
                             promptEl.innerText = "[E] Open Chest";
-                            showPrompt = true;
-                            break;
+                            showPrompt = true; break;
                         }
                     }
                 }
@@ -1658,18 +1632,16 @@
                     for (const item of lootItems) {
                         if (item.weapon && Math.hypot(player.x - item.x, player.y - item.y) < 55) {
                             promptEl.innerText = `[E] Pick Up ${item.weapon.rarityName} ${item.weapon.name}`;
-                            showPrompt = true;
-                            break;
+                            showPrompt = true; break;
                         } else if (item.healType && Math.hypot(player.x - item.x, player.y - item.y) < 55) {
                             promptEl.innerText = `[E] Pick Up ${item.healType === 'medKit' ? 'Med Kit' : 'Shield Can'}`;
-                            showPrompt = true;
-                            break;
+                            showPrompt = true; break;
                         }
                     }
                 }
                 promptEl.style.display = showPrompt ? "block" : "none";
 
-                if (storm.radius > storm.targetRadius) storm.radius -= 0.24;
+                if (storm.radius > storm.targetRadius) storm.radius -= 0.22;
                 if (Math.hypot(player.x - storm.x, player.y - storm.y) > storm.radius) {
                     player.hp -= 0.14;
                     updateHUD();
@@ -1698,7 +1670,7 @@
                                     saveData.gold += 20;
                                     persistSave();
                                     player.shield = Math.min(100, player.shield + 50);
-                                    floatingTexts.push({ x: bot.x, y: bot.y - 20, text: "+20 GOLD 🪙", color: "#fde047", alpha: 1.2 });
+                                    floatingTexts.push({ x: bot.x, y: bot.y - 20, text: "+20 GOLD", color: "#fde047", alpha: 1.2 });
                                     updateHUD();
                                 }
                                 break;
@@ -1723,17 +1695,11 @@
                     if (hit) bullets.splice(i, 1);
                 }
 
-                // Update all 50 hardcore bots with storm evasion & storm damage
                 for (let i = bots.length - 1; i >= 0; i--) {
                     const bot = bots[i];
-                    if (bot.hp <= 0) {
-                        bots.splice(i, 1);
-                        continue;
-                    }
+                    if (bot.hp <= 0) { bots.splice(i, 1); continue; }
 
-                    const distToStormCenter = Math.hypot(bot.x - storm.x, bot.y - storm.y);
-
-                    if (distToStormCenter > storm.radius) {
+                    if (Math.hypot(bot.x - storm.x, bot.y - storm.y) > storm.radius) {
                         bot.hp -= 0.22;
                         if (bot.hp <= 0) {
                             bots.splice(i, 1);
@@ -1746,10 +1712,11 @@
                         }
                     }
 
-                    if (distToStormCenter > storm.radius - 110) {
+                    const distToStormCenter = Math.hypot(bot.x - storm.x, bot.y - storm.y);
+                    if (distToStormCenter > storm.radius - 90) {
                         bot.angle = Math.atan2(storm.y - bot.y, storm.x - bot.x);
-                        const bx = Math.cos(bot.angle) * 2.8;
-                        const by = Math.sin(bot.angle) * 2.8;
+                        const bx = Math.cos(bot.angle) * 2.7;
+                        const by = Math.sin(bot.angle) * 2.7;
                         if (!collidesWithObstacle(bot.x + bx, bot.y, bot.radius)) bot.x += bx;
                         if (!collidesWithObstacle(bot.x, bot.y + by, bot.radius)) bot.y += by;
                     } else {
@@ -1770,12 +1737,9 @@
                                 bullets.push({
                                     x: bot.x + Math.cos(bot.angle) * 22,
                                     y: bot.y + Math.sin(bot.angle) * 22,
-                                    vx: Math.cos(bot.angle) * 16,
-                                    vy: Math.sin(bot.angle) * 16,
-                                    damage: 22,
-                                    color: "#ef4444",
-                                    fromPlayer: false,
-                                    life: 45
+                                    vx: Math.cos(bot.angle) * 16.5,
+                                    vy: Math.sin(bot.angle) * 16.5,
+                                    damage: 22, color: "#ef4444", fromPlayer: false, life: 45
                                 });
                             }
                         } else {
@@ -1785,8 +1749,8 @@
                                 bot.wanderTimer = 90;
                             }
                             bot.angle = bot.wanderAngle;
-                            const bx = Math.cos(bot.angle) * 1.6;
-                            const by = Math.sin(bot.angle) * 1.6;
+                            const bx = Math.cos(bot.angle) * 1.5;
+                            const by = Math.sin(bot.angle) * 1.5;
                             if (!collidesWithObstacle(bot.x + bx, bot.y, bot.radius)) bot.x += bx;
                             if (!collidesWithObstacle(bot.x, bot.y + by, bot.radius)) bot.y += by;
                         }
@@ -1800,7 +1764,7 @@
                     document.getElementById("hotbar").style.display = "none";
                     document.getElementById("controls").style.display = "none";
                     document.getElementById("prompt").style.display = "none";
-                    document.getElementById("death-stats").textContent = `Eliminations: ${player.elims} | Gold Earned: +${formatGold(player.matchGold)} Gold`;
+                    document.getElementById("death-stats").innerText = `Eliminations: ${player.elims} | Gold Earned: +${formatGold(player.matchGold)}`;
                     document.getElementById("death-screen").classList.remove("hidden");
                 } else if (bots.length === 0) {
                     gameState = 'VICTORY';
@@ -1809,7 +1773,7 @@
                     document.getElementById("hotbar").style.display = "none";
                     document.getElementById("controls").style.display = "none";
                     document.getElementById("prompt").style.display = "none";
-                    document.getElementById("victory-stats").textContent = `Eliminations: ${player.elims} | Gold Earned: +${formatGold(player.matchGold)} Gold`;
+                    document.getElementById("victory-stats").innerText = `Eliminations: ${player.elims} | Gold Earned: +${formatGold(player.matchGold)}`;
                     document.getElementById("victory-screen").classList.remove("hidden");
                 }
             }
@@ -1824,74 +1788,67 @@
             const camY = canvas.height / 2 - player.y;
             ctx.translate(camX, camY);
 
-            // Main island ground
             ctx.fillStyle = "#1e4620";
             ctx.fillRect(-MAP_SIZE / 2, -MAP_SIZE / 2, MAP_SIZE, MAP_SIZE);
 
-            // Subtle coordinate grid
             ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
             ctx.lineWidth = 2;
-            for (let gx = -MAP_SIZE / 2; gx <= MAP_SIZE / 2; gx += 200) {
-                ctx.beginPath();
-                ctx.moveTo(gx, -MAP_SIZE / 2);
-                ctx.lineTo(gx, MAP_SIZE / 2);
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(-MAP_SIZE / 2, gx);
-                ctx.lineTo(MAP_SIZE / 2, gx);
-                ctx.stroke();
+            for (let gx = -MAP_SIZE / 2; gx <= MAP_SIZE / 2; gx += 150) {
+                ctx.beginPath(); ctx.moveTo(gx, -MAP_SIZE / 2); ctx.lineTo(gx, MAP_SIZE / 2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-MAP_SIZE / 2, gx); ctx.lineTo(MAP_SIZE / 2, gx); ctx.stroke();
             }
 
-            // Draw all 9 POIs
             pois.forEach(p => {
                 ctx.fillStyle = p.ground;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.strokeStyle = p.accent;
-                ctx.lineWidth = 4;
-                ctx.stroke();
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = p.accent; ctx.lineWidth = 4; ctx.stroke();
+                ctx.fillStyle = "rgba(255,255,255,0.28)";
+                ctx.font = "bold 28px Segoe UI"; ctx.textAlign = "center";
+                ctx.fillText(p.name.toUpperCase(), p.x, p.y - p.radius + 54);
             });
 
-            // Draw interactive grind rails (Blue Bell Bluffs)
-            grindRails.forEach(rail => {
+            if (gameState === 'BUS') {
                 ctx.save();
-                ctx.strokeStyle = rail.color;
-                ctx.lineWidth = 8;
+                ctx.strokeStyle = "rgba(250, 204, 21, 0.45)";
+                ctx.lineWidth = 5;
+                ctx.setLineDash([18, 14]);
                 ctx.beginPath();
-                ctx.moveTo(rail.x1, rail.y1);
-                ctx.lineTo(rail.x2, rail.y2);
+                ctx.moveTo(bus.startX, bus.startY);
+                ctx.lineTo(bus.endX, bus.endY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            grindRails.forEach(rail => {
+                if (!rail.points || rail.points.length < 2) return;
+                ctx.save();
+                ctx.strokeStyle = "#0f172a";
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                ctx.moveTo(rail.points[0].x, rail.points[0].y);
+                for (let i = 1; i < rail.points.length; i++) ctx.lineTo(rail.points[i].x, rail.points[i].y);
+                if (rail.closed) ctx.closePath();
                 ctx.stroke();
 
-                ctx.strokeStyle = "#ffffff";
-                ctx.lineWidth = 2;
-                ctx.setLineDash([12, 10]);
+                ctx.strokeStyle = rail.color || "#38bdf8";
+                ctx.lineWidth = 5;
                 ctx.stroke();
+
+                rail.points.forEach(pt => {
+                    ctx.fillStyle = "#facc15";
+                    ctx.beginPath(); ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2); ctx.fill();
+                });
                 ctx.restore();
             });
 
-            // Draw POI labels
-            poiLabels.forEach(lbl => {
-                ctx.fillStyle = lbl.color || "rgba(255,255,255,0.65)";
-                ctx.font = "900 24px Segoe UI";
-                ctx.textAlign = "center";
-                ctx.fillText(lbl.name, lbl.x, lbl.y);
-            });
-
-            // Trail particles
             trailParticles.forEach(tp => {
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, tp.alpha);
                 ctx.fillStyle = tp.color;
-                ctx.beginPath();
-                ctx.arc(tp.x, tp.y, tp.size, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(tp.x, tp.y, tp.size, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
             });
 
-            // Chests
             chests.forEach(c => {
                 ctx.fillStyle = c.opened ? "#334155" : "#2563eb";
                 ctx.strokeStyle = c.opened ? "#475569" : "#facc15";
@@ -1900,98 +1857,66 @@
                 ctx.strokeRect(c.x - 16, c.y - 12, 32, 24);
                 if (!c.opened) {
                     ctx.fillStyle = "#fef08a";
-                    ctx.beginPath();
-                    ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.beginPath(); ctx.arc(c.x, c.y, 5, 0, Math.PI * 2); ctx.fill();
                 }
             });
 
-            // Loot drops (weapons, med kits, shield cans, ammo)
             lootItems.forEach(item => {
                 if (item.weapon) {
                     ctx.fillStyle = item.weapon.rarityHex;
-                    ctx.beginPath();
-                    ctx.arc(item.x, item.y, 11, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.arc(item.x, item.y, 11, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
                 } else if (item.healType) {
                     ctx.fillStyle = item.healType === 'medKit' ? "#22c55e" : "#0ea5e9";
                     ctx.fillRect(item.x - 9, item.y - 9, 18, 18);
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(item.x - 9, item.y - 9, 18, 18);
+                    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.strokeRect(item.x - 9, item.y - 9, 18, 18);
                 } else {
                     ctx.fillStyle = "#38bdf8";
                     ctx.fillRect(item.x - 8, item.y - 8, 16, 16);
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(item.x - 8, item.y - 8, 16, 16);
+                    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.strokeRect(item.x - 8, item.y - 8, 16, 16);
                 }
             });
 
-            // Obstacles & buildings
             obstacles.forEach(ob => {
                 if (ob.isRect) {
                     ctx.fillStyle = ob.color;
                     ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
-                    ctx.strokeStyle = ob.accent;
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
+                    ctx.strokeStyle = ob.accent; ctx.lineWidth = 3; ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
                     if (ob.label) {
-                        ctx.fillStyle = "#ffffff";
-                        ctx.font = "800 12px Segoe UI";
+                        ctx.fillStyle = "rgba(255,255,255,0.55)";
+                        ctx.font = "bold 12px Segoe UI";
                         ctx.textAlign = "center";
                         ctx.fillText(ob.label, ob.x + ob.w / 2, ob.y + ob.h / 2 + 4);
                     }
                 } else {
                     ctx.fillStyle = ob.color;
-                    ctx.beginPath();
-                    ctx.arc(ob.x, ob.y, ob.w / 2, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = ob.accent;
-                    ctx.lineWidth = 3;
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.arc(ob.x, ob.y, ob.w / 2, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = ob.accent; ctx.lineWidth = 3; ctx.stroke();
                 }
             });
 
-            // Bots
             bots.forEach(bot => {
                 drawCharacter(bot.x, bot.y, bot.angle, "#dc2626", "#ffffff", null, bot.weapon ? bot.weapon.rarityHex : "#111827", null);
             });
 
-            // Projectiles
             bullets.forEach(b => {
                 ctx.fillStyle = b.color;
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2); ctx.fill();
             });
 
-            // Equipped pet companion
             const equippedPet = getEquippedItem("pet");
             if (gameState === 'PLAYING' && equippedPet && equippedPet.color) {
                 ctx.save();
                 ctx.translate(player.petX, player.petY);
                 ctx.fillStyle = equippedPet.color;
-                ctx.beginPath();
-                ctx.arc(0, 0, 10, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = "#ffffff";
-                ctx.lineWidth = 2;
-                ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
                 ctx.fillStyle = equippedPet.eye || "#ffffff";
-                ctx.beginPath();
-                ctx.arc(3, -3, 2.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.beginPath();
-                ctx.arc(3, 3, 2.5, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(3, -3, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(3, 3, 2.5, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
             }
 
-            // Player character & emote
             if (gameState !== 'BUS') {
                 const scale = 1 + (player.altitude / 140);
                 const skin = getEquippedItem("skin");
@@ -2015,33 +1940,26 @@
                 }
             }
 
-            // Floating popups
             floatingTexts.forEach(ft => {
-            // Battle Bus & Dashed Flight Path Preview
-            if (gameState === 'BUS') {
                 ctx.save();
-                ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
-                ctx.lineWidth = 5;
-                ctx.setLineDash([18, 14]);
-                ctx.beginPath();
-                ctx.moveTo(bus.startX, bus.startY);
-                ctx.lineTo(bus.endX, bus.endY);
-                ctx.stroke();
+                ctx.globalAlpha = Math.max(0, ft.alpha);
+                ctx.fillStyle = ft.color;
+                ctx.font = "bold 15px Segoe UI";
+                ctx.textAlign = "center";
+                ctx.fillText(ft.text, ft.x, ft.y);
                 ctx.restore();
+            });
 
+            if (gameState === 'BUS') {
                 ctx.save();
                 ctx.translate(bus.x, bus.y);
                 ctx.rotate(Math.atan2(bus.vy, bus.vx));
-                ctx.fillStyle = "#1d4ed8";
-                ctx.fillRect(-55, -24, 110, 48);
+                ctx.fillStyle = "#1d4ed8"; ctx.fillRect(-55, -24, 110, 48);
                 ctx.fillStyle = "#facc15";
-                ctx.beginPath();
-                ctx.arc(0, 0, 26, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
             }
 
-            // Storm circle ring
             ctx.strokeStyle = "rgba(168, 85, 247, 0.85)";
             ctx.lineWidth = 10;
             ctx.beginPath();
@@ -2067,9 +1985,7 @@
             }
 
             ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(0, 0, 18, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = trimColor || "#ffffff";
             ctx.lineWidth = 3;
             ctx.stroke();
@@ -2077,27 +1993,39 @@
             ctx.shadowBlur = 0;
 
             ctx.fillStyle = "#fed7aa";
-            ctx.beginPath();
-            ctx.arc(2, 0, 10, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(2, 0, 10, 0, Math.PI * 2); ctx.fill();
 
             if (gliderObj) {
                 ctx.fillStyle = gliderObj.primary || "#0284c7";
                 ctx.strokeStyle = gliderObj.secondary || "#facc15";
                 ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.moveTo(22, 0);
-                ctx.lineTo(-18, -48);
-                ctx.lineTo(-10, 0);
-                ctx.lineTo(-18, 48);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
+                ctx.moveTo(22, 0); ctx.lineTo(-18, -48); ctx.lineTo(-10, 0); ctx.lineTo(-18, 48);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
             }
 
             ctx.restore();
         }
 
+        function bindUiButtons() {
+            const playBtn = document.getElementById("play-btn");
+            const openShopBtn = document.getElementById("open-shop-btn");
+            const closeShopBtn = document.getElementById("close-shop-btn");
+            const retryBtn = document.getElementById("retry-btn");
+            const deathShopBtn = document.getElementById("death-shop-btn");
+            const victoryRetryBtn = document.getElementById("victory-retry-btn");
+            const victoryShopBtn = document.getElementById("victory-shop-btn");
+
+            if (playBtn) playBtn.addEventListener("click", startGame);
+            if (openShopBtn) openShopBtn.addEventListener("click", openShop);
+            if (closeShopBtn) closeShopBtn.addEventListener("click", closeShop);
+            if (retryBtn) retryBtn.addEventListener("click", startGame);
+            if (deathShopBtn) deathShopBtn.addEventListener("click", openShop);
+            if (victoryRetryBtn) victoryRetryBtn.addEventListener("click", startGame);
+            if (victoryShopBtn) victoryShopBtn.addEventListener("click", openShop);
+        }
+
+        bindUiButtons();
         persistSave();
         function loop() {
             update();
