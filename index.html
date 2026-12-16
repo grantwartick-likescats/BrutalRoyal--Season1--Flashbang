@@ -289,12 +289,6 @@
         .code-box button:hover {
             background: #7dd3fc;
         }
-        #code-msg {
-            font-size: 12px;
-            font-weight: bold;
-            margin-top: 4px;
-            height: 16px;
-        }
         .shop-tabs {
             display: flex;
             gap: 8px;
@@ -428,9 +422,8 @@
     <div id="menu-overlay" class="overlay-screen">
         <h1>Brutal Royale<br><span style="font-size: 24px; color: #38bdf8; letter-spacing: 4px;">Season 1</span></h1>
         <div class="gold-badge">🪙 Gold Balance: <span id="menu-gold">100</span></div>
-        <p>5600 Map • 9 Unique POIs & Grind Rails • 50 Hardcore Bots • Med Kits & Shield Cans</p>
         <div class="btn-row">
-            <button class="action-btn" onclick="startGame()">PLAY BATTLE ROYALE</button>
+            <button class="action-btn" onclick="startGame()">PLAY BRUTAL ROYALE</button>
             <button class="action-btn shop-btn" onclick="openShop()">ITEM SHOP & LOCKER</button>
         </div>
     </div>
@@ -486,7 +479,7 @@
         <div class="stat-row">
             <div>Alive: <span id="alive-count">51</span></div>
             <div>Elims: <span id="elims">0</span></div>
-            <div class="gold-txt">🪙 <span id="hud-gold">100</span></div>
+            <div class="gold-txt">Gold: <span id="hud-gold">100</span></div>
             <div class="shield">Shield: <span id="shield">100</span></div>
             <div class="hp">HP: <span id="hp">100</span></div>
         </div>
@@ -506,8 +499,8 @@
     <div id="controls">
         <b>Controls:</b><br>
         Mouse: Aim 360° | WASD: Move<br>
-        Space: Jump / Glider | Click: Fire<br>
-        E: Interact | R: Reload | <b>Q: Emote</b><br>
+        Space: Jump / Glider / Dismount | Click: Fire<br>
+        E: Interact / Ride Rail | R: Reload | <b>Q: Emote</b><br>
         1-7: Select Slot | <b>H: Med Kit | J: Shield Can</b>
     </div>
 
@@ -528,14 +521,58 @@
     <canvas id="gameCanvas"></canvas>
 
     <script>
-        // Generates randomized promo codes for shop gold rewards
-        function generateRandomCode() {
-            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-            const digits = "0123456789";
-            let part1 = "", part2 = "";
-            for (let i = 0; i < 3; i++) part1 += letters.charAt(Math.floor(Math.random() * letters.length));
-            for (let i = 0; i < 4; i++) part2 += digits.charAt(Math.floor(Math.random() * digits.length));
-            return `part1-{part2}`;
+        const DEFAULT_SAVE = {
+            gold: 100,
+            owned: [
+                "skin_default", "wrap_default", "trail_none",
+                "emote_default", "pet_none", "song_default",
+                "glider_default", "pickaxe_default"
+            ],
+            equipped: {
+                skin: "skin_default",
+                wrap: "wrap_default",
+                trail: "trail_none",
+                emote: "emote_default",
+                pet: "pet_none",
+                song: "song_default",
+                glider: "glider_default",
+                pickaxe: "pickaxe_default"
+            }
+        };
+
+        // Safe localStorage initialization with fallback and sanitization
+        let saveData;
+        try {
+            const raw = JSON.parse(localStorage.getItem("brutalRoyaleSave"));
+            saveData = raw && typeof raw === "object" ? raw : JSON.parse(JSON.stringify(DEFAULT_SAVE));
+            if (typeof saveData.gold !== "number" || Number.isNaN(saveData.gold)) {
+                saveData.gold = 100;
+            }
+            if (!Array.isArray(saveData.owned)) {
+                saveData.owned = [...DEFAULT_SAVE.owned];
+            }
+            if (!saveData.equipped || typeof saveData.equipped !== "object") {
+                saveData.equipped = { ...DEFAULT_SAVE.equipped };
+            }
+        } catch (err) {
+            saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        }
+
+        function formatGold(amount) {
+            const num = Number(amount);
+            return Number.isFinite(num) ? Math.max(0, Math.floor(num)).toLocaleString() : "0";
+        }
+
+        function persistSave() {
+            try {
+                localStorage.setItem("brutalRoyaleSave", JSON.stringify(saveData));
+            } catch (err) {
+                // Ignore storage quota errors in restricted frames
+            }
+            const formattedGold = formatGold(saveData.gold);
+            document.getElementById("menu-gold").textContent = formattedGold;
+            document.getElementById("shop-gold").textContent = formattedGold;
+            document.getElementById("hud-gold").textContent = formattedGold;
         }
 
         const activeRandomCodes = {
@@ -727,7 +764,7 @@
 
             let btnHtml = "";
             if (isEquipped) {
-                btnHtml = `<button class="buy-btn equipped">✔ EQUIPPED</button>`;
+                btnHtml = `<button class="buy-btn equipped">EQUIPPED</button>`;
             } else if (isOwned) {
                 if (isBundle) {
                     btnHtml = `<button class="buy-btn equipped">OWNED</button>`;
@@ -735,16 +772,28 @@
                     btnHtml = `<button class="buy-btn equip" onclick="equipItem('${item.id}')">EQUIP</button>`;
                 }
             } else if (isBundle) {
-                btnHtml = `<button class="buy-btn bundle" onclick="buyBundle('${item.id}')">🪙 ${item.price.toLocaleString()}</button>`;
+                btnHtml = `<button class="buy-btn bundle" onclick="buyBundle('${item.id}')">${formatGold(item.price)} GOLD</button>`;
             } else {
-                btnHtml = `<button class="buy-btn purchase" onclick="buyItem('${item.id}')">🪙 ${item.price.toLocaleString()}</button>`;
+                btnHtml = `<button class="buy-btn purchase" onclick="buyItem('${item.id}')">${formatGold(item.price)} GOLD</button>`;
             }
 
+            const categoryLabels = {
+                skin: "OUTFIT",
+                wrap: "WEAPON WRAP",
+                trail: "CONTRAIL",
+                emote: "EMOTE",
+                pet: "COMPANION",
+                song: "LOBBY TRACK",
+                glider: "GLIDER",
+                pickaxe: "HARVESTING TOOL",
+                bundle: "MEGA BUNDLE"
+            };
+
             card.innerHTML = `
-                <div class="rarity-tag" style="color: ${rColor}; border: 1px solid rColor;">{item.rarity}</div>
-                <div class="item-preview" style="background: ${item.color || '#1e293b'}; border: 2px solid rColor;">{item.icon}</div>
+                <div class="rarity-tag" style="color: ${rColor}; border: 1px solid ${rColor};">${item.rarity}</div>
+                <div class="item-preview" style="background: ${item.color || '#1e293b'}; border: 2px solid ${rColor};">${item.icon}</div>
                 <div class="item-name">${item.name}</div>
-                <div class="item-type">${isBundle ? 'MEGA BUNDLE' : item.type.toUpperCase()}</div>
+                <div class="item-type">${categoryLabels[item.type] || "ITEM"}</div>
                 ${btnHtml}
             `;
             return card;
@@ -884,15 +933,17 @@
             x: -2650, y: -600, altitude: 100, angle: 0, speed: 5.4,
             hp: 100, shield: 100, elims: 0, matchGold: 0, radius: 18,
             inventory: [null, null, null, null, null, null, null], slot: 0,
-            ammo: { medium: 0, shells: 0, light: 0, heavy: 0, rockets: 0 },
-            medKits: 0, shieldCans: 0,
-            reloading: false,
-            emoteTimer: 0,
-            grindBoostTimer: 0,
-            petX: -2650, petY: -600
-        };
-
-        const bus = { x: -2650, y: -600, vx: 8.5, vy: 0.45 };
+        const bus = { x: -2650, y: -600, startX: -2650, startY: -600, endX: 2650, endY: 600, vx: 8.5, vy: 0.45, routeName: "West-to-East" };
+        const busRoutes = [
+            { name: "West-to-East", startX: -2750, startY: -450, endX: 2750, endY: 450 },
+            { name: "East-to-West", startX: 2750, startY: 500, endX: -2750, endY: -500 },
+            { name: "North-to-South", startX: -400, startY: -2750, endX: 400, endY: 2750 },
+            { name: "South-to-North", startX: 450, startY: 2750, endX: -450, endY: -2750 },
+            { name: "Northwest-to-Southeast", startX: -2550, startY: -2550, endX: 2550, endY: 2550 },
+            { name: "Northeast-to-Southwest", startX: 2550, startY: -2550, endX: -2550, endY: 2550 },
+            { name: "Southwest-to-Northeast", startX: -2550, startY: 2550, endX: 2550, endY: -2550 },
+            { name: "Southeast-to-Northwest", startX: 2550, startY: 2550, endX: -2550, endY: -2550 }
+        ];
         const storm = { x: 0, y: 0, radius: 3800, targetRadius: 350 };
 
         let obstacles = [];
@@ -939,8 +990,23 @@
             trailParticles = [];
             floatingTexts = [];
 
-            bus.x = -2650;
-            bus.y = -600;
+            // Randomly select one of the 8 Battle Bus routes across the 5600x5600 island
+            const route = busRoutes[Math.floor(Math.random() * busRoutes.length)];
+            const dx = route.endX - route.startX;
+            const dy = route.endY - route.startY;
+            const routeLen = Math.hypot(dx, dy) || 1;
+            const busSpeed = 8.5;
+
+            bus.routeName = route.name;
+            bus.startX = route.startX;
+            bus.startY = route.startY;
+            bus.endX = route.endX;
+            bus.endY = route.endY;
+            bus.x = route.startX;
+            bus.y = route.startY;
+            bus.vx = (dx / routeLen) * busSpeed;
+            bus.vy = (dy / routeLen) * busSpeed;
+
             player.x = bus.x;
             player.y = bus.y;
             player.altitude = 100;
@@ -957,7 +1023,9 @@
             player.shieldCans = 1;
             player.reloading = false;
             player.emoteTimer = 0;
-            player.grindBoostTimer = 0;
+            player.ridingRail = null;
+            player.railT = 0;
+            player.railDir = 1;
 
             storm.x = 0;
             storm.y = 0;
@@ -1153,24 +1221,25 @@
         }
 
         function updateHUD() {
-            document.getElementById("alive-count").innerText = bots.length + (player.hp > 0 ? 1 : 0);
-            document.getElementById("elims").innerText = player.elims;
-            document.getElementById("hud-gold").innerText = saveData.gold;
-            document.getElementById("shield").innerText = Math.max(0, Math.round(player.shield));
-            document.getElementById("hp").innerText = Math.max(0, Math.round(player.hp));
-            document.getElementById("ammo-medium").innerText = player.ammo.medium;
-            document.getElementById("ammo-shells").innerText = player.ammo.shells;
-            document.getElementById("ammo-light").innerText = player.ammo.light;
-            document.getElementById("ammo-heavy").innerText = player.ammo.heavy;
-            document.getElementById("ammo-rockets").innerText = player.ammo.rockets;
-            document.getElementById("hud-medkits").innerText = player.medKits;
-            document.getElementById("hud-shieldcans").innerText = player.shieldCans;
+            document.getElementById("alive-count").textContent = bots.length + (player.hp > 0 ? 1 : 0);
+            document.getElementById("elims").textContent = player.elims;
+            document.getElementById("hud-gold").textContent = formatGold(saveData.gold);
+            document.getElementById("shield").textContent = Math.max(0, Math.round(player.shield));
+            document.getElementById("hp").textContent = Math.max(0, Math.round(player.hp));
+            document.getElementById("ammo-medium").textContent = player.ammo.medium;
+            document.getElementById("ammo-shells").textContent = player.ammo.shells;
+            document.getElementById("ammo-light").textContent = player.ammo.light;
+            document.getElementById("ammo-heavy").textContent = player.ammo.heavy;
+            document.getElementById("ammo-rockets").textContent = player.ammo.rockets;
+            document.getElementById("hud-medkits").textContent = player.medKits;
+            document.getElementById("hud-shieldcans").textContent = player.shieldCans;
 
             for (let i = 0; i < 7; i++) {
                 const w = player.inventory[i];
                 const el = document.getElementById(`slot-${i}`);
-                if (w) {
-                    el.innerHTML = `[${i + 1}] w.name<br><small>{player.reloading && i === player.slot ? "Reloading..." : w.currentMag + "/" + w.mag}</small>`;
+                if (w && w.name) {
+                    const statusText = player.reloading && i === player.slot ? "Reloading..." : `${w.currentMag}/${w.mag}`;
+                    el.innerHTML = `[${i + 1}] ${w.name}<br><small>${statusText}</small>`;
                     el.style.borderColor = i === player.slot ? "#facc15" : w.rarityHex;
                 } else {
                     el.innerHTML = `[${i + 1}] Empty`;
@@ -1210,38 +1279,59 @@
                 } else if (gameState === 'GLIDING') {
                     gameState = 'SKYDIVING';
                     banner.innerText = "SKYDIVING — Press SPACEBAR to Open Glider!";
+                } else if (gameState === 'PLAYING' && player.ridingRail) {
+                    dismountGrindRail(true);
                 }
             }
 
             if (k === 'e' && gameState === 'PLAYING') interact();
-            if (k === 'r' && gameState === 'PLAYING') reloadWeapon();
-            if (k === 'q' && gameState === 'PLAYING') player.emoteTimer = 120;
-            if (k === 'h' && gameState === 'PLAYING' && player.medKits > 0 && player.hp < 100) {
-                player.medKits--;
-                player.hp = Math.min(100, player.hp + 50);
-                floatingTexts.push({ x: player.x, y: player.y - 25, text: "+50 HP 💉", color: "#4ade80", alpha: 1 });
-                updateHUD();
+        function dismountGrindRail(withHop = false) {
+            if (!player.ridingRail) return;
+            const rail = player.ridingRail;
+            player.ridingRail = null;
+            if (withHop) {
+                const railAngle = Math.atan2(rail.y2 - rail.y1, rail.x2 - rail.x1);
+                const perpAngle = railAngle + Math.PI / 2;
+                const pushDist = 28;
+                const candX = player.x + Math.cos(perpAngle) * pushDist;
+                const candY = player.y + Math.sin(perpAngle) * pushDist;
+                if (!collidesWithObstacle(candX, candY, player.radius)) {
+                    player.x = candX;
+                    player.y = candY;
+                } else if (!collidesWithObstacle(player.x - Math.cos(perpAngle) * pushDist, player.y - Math.sin(perpAngle) * pushDist, player.radius)) {
+                    player.x -= Math.cos(perpAngle) * pushDist;
+                    player.y -= Math.sin(perpAngle) * pushDist;
+                }
+                floatingTexts.push({ x: player.x, y: player.y - 25, text: "RAIL HOP!", color: "#38bdf8", alpha: 1 });
             }
-            if (k === 'j' && gameState === 'PLAYING' && player.shieldCans > 0 && player.shield < 100) {
-                player.shieldCans--;
-                player.shield = Math.min(100, player.shield + 50);
-                floatingTexts.push({ x: player.x, y: player.y - 25, text: "+50 SHIELD 🛡️", color: "#38bdf8", alpha: 1 });
-                updateHUD();
-            }
-            if (k === 'b' && gameState === 'PLAYING') player.emoteTimer = 120;
-            if (k === 'm') {
-                musicEnabled = !musicEnabled;
-                if (musicEnabled) startEquippedMusic();
-                else stopMusic();
-            }
-        });
-
-        window.addEventListener("keyup", e => {
-            keys[e.key.toLowerCase()] = false;
-            keys[e.code] = false;
-        });
+        }
 
         function interact() {
+            // If currently riding a grind rail, pressing E dismounts cleanly
+            if (player.ridingRail) {
+                dismountGrindRail(true);
+                return;
+            }
+
+            // Check nearby grind rails to mount when pressing E
+            for (const rail of grindRails) {
+                const info = getClosestPointOnSegment(player.x, player.y, rail.x1, rail.y1, rail.x2, rail.y2);
+                if (info.dist < 46) {
+                    player.ridingRail = rail;
+                    player.railT = info.t;
+                    // Align travel direction with player's aim or movement direction
+                    const railDx = rail.x2 - rail.x1;
+                    const railDy = rail.y2 - rail.y1;
+                    const aimDx = Math.cos(player.angle);
+                    const aimDy = Math.sin(player.angle);
+                    player.railDir = (railDx * aimDx + railDy * aimDy) >= 0 ? 1 : -1;
+                    player.x = info.x;
+                    player.y = info.y;
+                    floatingTexts.push({ x: player.x, y: player.y - 25, text: "GRINDING!", color: "#38bdf8", alpha: 1 });
+                    return;
+                }
+            }
+
             for (const c of chests) {
                 if (!c.opened && Math.hypot(player.x - c.x, player.y - c.y) < 65) {
                     c.opened = true;
@@ -1303,66 +1393,66 @@
                     const cy = ob.isRect ? ob.y + ob.h / 2 : ob.y;
                     if (Math.hypot(hx - cx, hy - cy) < (ob.w / 2 + 30)) {
                         ob.hp -= 35;
-                        if (ob.hp <= 0) obstacles.splice(i, 1);
-                        updateHUD();
-                        break;
-                    }
-                }
-                return;
-            }
-
-            if (w.currentMag <= 0) {
-                if (!player.reloading && player.ammo[w.ammo] > 0) reloadWeapon();
-                return;
-            }
-
-            if (player.reloading || now - lastShot < w.rate) return;
-            lastShot = now;
-            w.currentMag--;
-            updateHUD();
-
-            if (w.currentMag <= 0 && player.ammo[w.ammo] > 0) reloadWeapon();
-
-            const equippedWrap = getEquippedItem("wrap");
-            const bulletColor = equippedWrap && equippedWrap.color ? equippedWrap.color : w.rarityHex;
-
-            for (let p = 0; p < w.pellets; p++) {
-                const spreadAngle = player.angle + (Math.random() - 0.5) * w.spread;
-                bullets.push({
-                    x: player.x + Math.cos(player.angle) * 24,
-                    y: player.y + Math.sin(player.angle) * 24,
-                    vx: Math.cos(spreadAngle) * w.speed,
-                    vy: Math.sin(spreadAngle) * w.speed,
-                    damage: w.damage,
-                    color: bulletColor,
-                    fromPlayer: true,
-                    life: 55,
-                    explosive: w.explosive
-                });
-            }
-        }
-
-        function collidesWithObstacle(nx, ny, radius) {
-            if (Math.abs(nx) > MAP_SIZE / 2 - radius || Math.abs(ny) > MAP_SIZE / 2 - radius) return true;
-            for (const ob of obstacles) {
-                if (ob.isRect) {
-                    const closestX = Math.max(ob.x, Math.min(nx, ob.x + ob.w));
-                    const closestY = Math.max(ob.y, Math.min(ny, ob.y + ob.h));
-                    if (Math.hypot(nx - closestX, ny - closestY) < radius) return true;
-                } else {
-                    if (Math.hypot(nx - ob.x, ny - ob.y) < (ob.w / 2 + radius)) return true;
-                }
-            }
-            return false;
-        }
-
-        // Distance from point (px, py) to line segment (x1, y1)-(x2, y2) for grind rails
-        function distToSegment(px, py, x1, y1, x2, y2) {
+        // Closest point and parameter t on segment (x1, y1)-(x2, y2) for grind rails
+        function getClosestPointOnSegment(px, py, x1, y1, x2, y2) {
             const l2 = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
-            if (l2 === 0) return Math.hypot(px - x1, py - y1);
+            if (l2 === 0) return { x: x1, y: y1, t: 0, dist: Math.hypot(px - x1, py - y1) };
             let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
             t = Math.max(0, Math.min(1, t));
-            return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+            const cx = x1 + t * (x2 - x1);
+            const cy = y1 + t * (y2 - y1);
+            return { x: cx, y: cy, t, dist: Math.hypot(px - cx, py - cy) };
+        }
+
+        // Safely push landing player outside any building or obstacle so they never land on roofs or get stuck
+        function resolveLandingPosition() {
+            const pad = player.radius + 8;
+            for (let iter = 0; iter < 12; iter++) {
+                let adjusted = false;
+
+                // Clamp inside island boundary
+                const maxBound = MAP_SIZE / 2 - pad;
+                if (player.x < -maxBound) { player.x = -maxBound; adjusted = true; }
+                if (player.x > maxBound) { player.x = maxBound; adjusted = true; }
+                if (player.y < -maxBound) { player.y = -maxBound; adjusted = true; }
+                if (player.y > maxBound) { player.y = maxBound; adjusted = true; }
+
+                for (const ob of obstacles) {
+                    if (ob.isRect) {
+                        const left = ob.x - pad;
+                        const right = ob.x + ob.w + pad;
+                        const top = ob.y - pad;
+                        const bottom = ob.y + ob.h + pad;
+
+                        if (player.x > left && player.x < right && player.y > top && player.y < bottom) {
+                            const distLeft = player.x - left;
+                            const distRight = right - player.x;
+                            const distTop = player.y - top;
+                            const distBottom = bottom - player.y;
+                            const minDist = Math.min(distLeft, distRight, distTop, distBottom);
+
+                            if (minDist === distLeft) player.x = left;
+                            else if (minDist === distRight) player.x = right;
+                            else if (minDist === distTop) player.y = top;
+                            else player.y = bottom;
+
+                            adjusted = true;
+                        }
+                    } else {
+                        const dx = player.x - ob.x;
+                        const dy = player.y - ob.y;
+                        const dist = Math.hypot(dx, dy);
+                        const minSep = ob.w / 2 + pad;
+                        if (dist < minSep) {
+                            const ang = dist > 0.001 ? Math.atan2(dy, dx) : 0;
+                            player.x = ob.x + Math.cos(ang) * minSep;
+                            player.y = ob.y + Math.sin(ang) * minSep;
+                            adjusted = true;
+                        }
+                    }
+                }
+                if (!adjusted) break;
+            }
         }
 
         function update() {
@@ -1407,7 +1497,10 @@
                 bus.y += bus.vy;
                 player.x = bus.x;
                 player.y = bus.y;
-                if (bus.x > 2650) {
+
+                // Automatically eject player into skydiving once the bus reaches or passes its exit endpoint
+                const remDot = (bus.endX - bus.x) * bus.vx + (bus.endY - bus.y) * bus.vy;
+                if (remDot <= 0) {
                     gameState = 'SKYDIVING';
                     document.getElementById("banner").innerText = "SKYDIVING — Press SPACEBAR to Open Glider!";
                 }
@@ -1436,6 +1529,7 @@
                 }
                 if (player.altitude <= 0) {
                     player.altitude = 0;
+                    resolveLandingPosition();
                     gameState = 'PLAYING';
                     document.getElementById("banner").style.display = "none";
                     updateHUD();
@@ -1444,28 +1538,64 @@
             }
 
             if (gameState === 'PLAYING') {
-                // Check if riding grind rails in Blue Bell Bluffs
-                for (const rail of grindRails) {
-                    if (distToSegment(player.x, player.y, rail.x1, rail.y1, rail.x2, rail.y2) < 22) {
-                        player.grindBoostTimer = 18;
-                        break;
+                if (player.ridingRail) {
+                    const rail = player.ridingRail;
+                    const railLen = Math.hypot(rail.x2 - rail.x1, rail.y2 - rail.y1);
+                    const grindSpeed = 10.5;
+
+                    // Allow steering direction reversal along the rail with WASD
+                    let inputX = 0, inputY = 0;
+                    if (keys['w'] || keys['ArrowUp']) inputY -= 1;
+                    if (keys['s'] || keys['ArrowDown']) inputY += 1;
+                    if (keys['a'] || keys['ArrowLeft']) inputX -= 1;
+                    if (keys['d'] || keys['ArrowRight']) inputX += 1;
+                    if (inputX !== 0 || inputY !== 0) {
+                        const rdx = rail.x2 - rail.x1;
+                        const rdy = rail.y2 - rail.y1;
+                        const dot = inputX * rdx + inputY * rdy;
+                        if (Math.abs(dot) > 10) {
+                            player.railDir = dot > 0 ? 1 : -1;
+                        }
                     }
-                }
 
-                const currentMoveSpeed = player.grindBoostTimer > 0 ? player.speed * 1.65 : player.speed;
+                    player.railT += (grindSpeed / Math.max(1, railLen)) * player.railDir;
 
-                let mx = 0, my = 0;
-                if (keys['w'] || keys['ArrowUp']) my -= 1;
-                if (keys['s'] || keys['ArrowDown']) my += 1;
-                if (keys['a'] || keys['ArrowLeft']) mx -= 1;
-                if (keys['d'] || keys['ArrowRight']) mx += 1;
+                    // Bounce smoothly at rail endpoints so player can keep grinding or jump off
+                    if (player.railT >= 1) {
+                        player.railT = 1;
+                        player.railDir = -1;
+                    } else if (player.railT <= 0) {
+                        player.railT = 0;
+                        player.railDir = 1;
+                    }
 
-                if (mx !== 0 || my !== 0) {
-                    const len = Math.hypot(mx, my);
-                    const dx = (mx / len) * currentMoveSpeed;
-                    const dy = (my / len) * currentMoveSpeed;
-                    if (!collidesWithObstacle(player.x + dx, player.y, player.radius)) player.x += dx;
-                    if (!collidesWithObstacle(player.x, player.y + dy, player.radius)) player.y += dy;
+                    player.x = rail.x1 + (rail.x2 - rail.x1) * player.railT;
+                    player.y = rail.y1 + (rail.y2 - rail.y1) * player.railT;
+
+                    // Spawn electric grind sparks under the player
+                    if (Math.random() < 0.85) {
+                        trailParticles.push({
+                            x: player.x + (Math.random() - 0.5) * 10,
+                            y: player.y + (Math.random() - 0.5) * 10,
+                            color: Math.random() < 0.5 ? "#38bdf8" : "#facc15",
+                            size: 5 + Math.random() * 4,
+                            alpha: 1.0
+                        });
+                    }
+                } else {
+                    let mx = 0, my = 0;
+                    if (keys['w'] || keys['ArrowUp']) my -= 1;
+                    if (keys['s'] || keys['ArrowDown']) my += 1;
+                    if (keys['a'] || keys['ArrowLeft']) mx -= 1;
+                    if (keys['d'] || keys['ArrowRight']) mx += 1;
+
+                    if (mx !== 0 || my !== 0) {
+                        const len = Math.hypot(mx, my);
+                        const dx = (mx / len) * player.speed;
+                        const dy = (my / len) * player.speed;
+                        if (!collidesWithObstacle(player.x + dx, player.y, player.radius)) player.x += dx;
+                        if (!collidesWithObstacle(player.x, player.y + dy, player.radius)) player.y += dy;
+                    }
                 }
 
                 if (mouse.down) shootOrHarvest();
@@ -1501,11 +1631,27 @@
 
                 const promptEl = document.getElementById("prompt");
                 let showPrompt = false;
-                for (const c of chests) {
-                    if (!c.opened && Math.hypot(player.x - c.x, player.y - c.y) < 65) {
-                        promptEl.innerText = "[E] Open Chest";
-                        showPrompt = true;
-                        break;
+                if (player.ridingRail) {
+                    promptEl.innerText = "[E] or [SPACE] Dismount Grind Rail";
+                    showPrompt = true;
+                }
+                if (!showPrompt) {
+                    for (const rail of grindRails) {
+                        const info = getClosestPointOnSegment(player.x, player.y, rail.x1, rail.y1, rail.x2, rail.y2);
+                        if (info.dist < 46) {
+                            promptEl.innerText = "[E] Ride Grind Rail";
+                            showPrompt = true;
+                            break;
+                        }
+                    }
+                }
+                if (!showPrompt) {
+                    for (const c of chests) {
+                        if (!c.opened && Math.hypot(player.x - c.x, player.y - c.y) < 65) {
+                            promptEl.innerText = "[E] Open Chest";
+                            showPrompt = true;
+                            break;
+                        }
                     }
                 }
                 if (!showPrompt) {
@@ -1654,7 +1800,7 @@
                     document.getElementById("hotbar").style.display = "none";
                     document.getElementById("controls").style.display = "none";
                     document.getElementById("prompt").style.display = "none";
-                    document.getElementById("death-stats").innerText = `Eliminations: player.elims|GoldEarned:+{player.matchGold} 🪙`;
+                    document.getElementById("death-stats").textContent = `Eliminations: ${player.elims} | Gold Earned: +${formatGold(player.matchGold)} Gold`;
                     document.getElementById("death-screen").classList.remove("hidden");
                 } else if (bots.length === 0) {
                     gameState = 'VICTORY';
@@ -1663,7 +1809,7 @@
                     document.getElementById("hotbar").style.display = "none";
                     document.getElementById("controls").style.display = "none";
                     document.getElementById("prompt").style.display = "none";
-                    document.getElementById("victory-stats").innerText = `Eliminations: player.elims|GoldEarned:+{player.matchGold} 🪙`;
+                    document.getElementById("victory-stats").textContent = `Eliminations: ${player.elims} | Gold Earned: +${formatGold(player.matchGold)} Gold`;
                     document.getElementById("victory-screen").classList.remove("hidden");
                 }
             }
@@ -1871,17 +2017,18 @@
 
             // Floating popups
             floatingTexts.forEach(ft => {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, ft.alpha);
-                ctx.fillStyle = ft.color;
-                ctx.font = "bold 15px Segoe UI";
-                ctx.textAlign = "center";
-                ctx.fillText(ft.text, ft.x, ft.y);
-                ctx.restore();
-            });
-
-            // Battle Bus
+            // Battle Bus & Dashed Flight Path Preview
             if (gameState === 'BUS') {
+                ctx.save();
+                ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+                ctx.lineWidth = 5;
+                ctx.setLineDash([18, 14]);
+                ctx.beginPath();
+                ctx.moveTo(bus.startX, bus.startY);
+                ctx.lineTo(bus.endX, bus.endY);
+                ctx.stroke();
+                ctx.restore();
+
                 ctx.save();
                 ctx.translate(bus.x, bus.y);
                 ctx.rotate(Math.atan2(bus.vy, bus.vx));
@@ -1961,4 +2108,3 @@
     </script>
 </body>
 </html>
-
