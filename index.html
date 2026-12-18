@@ -404,7 +404,7 @@
         <div class="shop-header">
             <div>
                 <h2 style="margin: 0; color: #facc15; font-size: 26px; text-transform: uppercase;">Item Shop &amp; Locker</h2>
-                <div style="font-size: 12px; color: #94a3b8;">Earn 10 Gold per elimination in matches!</div>
+                <div style="font-size: 12px; color: #94a3b8;">Earn 10 Gold per elimination &amp; +100 Gold Victory Royale bonus!</div>
             </div>
 
             <div style="display: flex; align-items: center; gap: 14px;">
@@ -441,7 +441,7 @@
 
     <div id="victory-screen" class="overlay-screen hidden">
         <h1 style="color: #4ade80; font-size: 56px; text-shadow: 0 4px 35px rgba(74, 222, 128, 0.7);">VICTORY ROYALE!</h1>
-        <p id="victory-stats" style="font-size: 18px; color: #f8fafc; margin-bottom: 12px;">Eliminations: 0 | Gold Earned: 0</p>
+        <p id="victory-stats" style="font-size: 18px; color: #f8fafc; margin-bottom: 12px;">Eliminations: 0 | Gold Earned: 0 (+100 Win Bonus)</p>
         <p style="font-size: 15px; color: #facc15; margin-bottom: 24px;">Thor's Hammer Unlocked! Pick it up at <b>Hammer Fall</b> in the center of the map!</p>
         <div class="btn-row">
             <button id="victory-retry-btn" class="action-btn" type="button" onclick="startGame()">PLAY AGAIN</button>
@@ -497,6 +497,8 @@
             const safe = Number.isFinite(Number(amount)) ? Math.max(0, Math.floor(Number(amount))) : 100;
             return safe.toLocaleString();
         }
+
+        const WIN_BONUS_GOLD = 100;
 
         const DEFAULT_SAVE = {
             gold: 100,
@@ -2525,6 +2527,8 @@
                 } else if (bots.length === 0) {
                     cancelActiveReload();
                     saveData.hammerUnlocked = true;
+                    player.matchGold += WIN_BONUS_GOLD;
+                    saveData.gold += WIN_BONUS_GOLD;
                     persistSave();
                     gameState = 'VICTORY';
                     stopMusic();
@@ -2532,7 +2536,7 @@
                     document.getElementById("hotbar").style.display = "none";
                     document.getElementById("controls").style.display = "none";
                     document.getElementById("prompt").style.display = "none";
-                    document.getElementById("victory-stats").innerText = `Eliminations: ${player.elims} | Gold Earned: +${formatGold(player.matchGold)}`;
+                    document.getElementById("victory-stats").innerText = `Eliminations: ${player.elims} | Gold Earned: +${formatGold(player.matchGold)} (Includes +${WIN_BONUS_GOLD} Win Bonus!)`;
                     document.getElementById("victory-screen").classList.remove("hidden");
                 }
             }
