@@ -782,6 +782,7 @@
 
         let saveData = loadSaveData();
         let lastClaimedPresentDateKey = null;
+        let presentMessageUntil = 0;
         try {
             lastClaimedPresentDateKey = localStorage.getItem("brutalRoyaleDailyPresentDate") || null;
         } catch (err) {
@@ -938,11 +939,13 @@
             if (alreadyClaimedToday) {
                 btn.disabled = true;
                 btn.textContent = "PRESENT CLAIMED";
+                if (nowMs < presentMessageUntil) return;
                 statusEl.style.color = "#38bdf8";
                 statusEl.textContent = `Next daily present in ${formatDuration(getDailyResetMs(nowMs))}`;
             } else {
                 btn.disabled = false;
                 btn.textContent = "DAILY PRESENT";
+                if (nowMs < presentMessageUntil) return;
                 statusEl.style.color = "#4ade80";
                 statusEl.textContent = "Free Daily Present available through Jan 20!";
             }
@@ -955,6 +958,7 @@
             const statusEl = document.getElementById("present-status");
             if (lastClaimedPresentDateKey === todayKey) {
                 if (statusEl) {
+                    presentMessageUntil = nowMs + 7000;
                     statusEl.style.color = "#38bdf8";
                     statusEl.textContent = `Already claimed today! Next in ${formatDuration(getDailyResetMs(nowMs))}`;
                 }
@@ -991,6 +995,7 @@
             }
 
             persistSave();
+            presentMessageUntil = nowMs + 7000;
             updateDailyPresentButton(nowMs);
             if (statusEl) {
                 statusEl.style.color = "#4ade80";
