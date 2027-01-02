@@ -1,1 +1,2 @@
-# BrutalRoyal--Season1--Flashbang
+# This Game Has Crashed
+# Please Contact Grant Immediately
